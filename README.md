@@ -1,10 +1,10 @@
 # Mini Search Engine
 
-A local-first search application for managed TXT, text PDF, DOCX and configured HTTPS websites. Both the browser and CLI use the same persistent positional index through a localhost API. Built for MIPT MSAI Python & Software Development, Topic 3.
+Local-first search for TXT, PDF, DOCX and configured websites with a persistent positional index, Boolean and phrase queries, BM25 ranking, snippets and optional AI answers.
 
-## Copy, paste and run on macOS or Linux
+[Docs](https://technodamo.github.io/mini-search-engine/) · [Source](https://github.com/TechnoDamo/mini-search-engine) · [API](http://127.0.0.1:8000/docs) · [Release](https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0)
 
-Git and curl are the only prerequisites. This block installs [uv](https://docs.astral.sh/uv/) when it is absent, installs the locked project and Python environment, creates demo data, asks for a RouterAI key with hidden input, activates the virtual environment so `search-engine` works as a bare command, and starts the server:
+## Install · macOS and Linux
 
 ```sh
 git clone https://github.com/TechnoDamo/mini-search-engine.git
@@ -13,123 +13,91 @@ if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
   export PATH="$HOME/.local/bin:$PATH"
 fi
-uv sync --frozen --no-editable
-source .venv/bin/activate
-search-engine setup --seed
-search-engine configure-ai
-search-engine serve
+uv sync --frozen --no-editable    # install locked project and Python environment
+source .venv/bin/activate         # make search-engine available as a bare command
+search-engine setup --seed        # initialize SQLite and add demo documents
+search-engine configure-ai        # optional hidden prompt for the LLM provider key
+search-engine serve               # start http://127.0.0.1:8000 in this terminal
 ```
 
-At `LLM Provider API key:`, paste your key and press Enter. The key is not echoed or placed in shell history; it is saved only in the local, Git-ignored `.env` file. To use ordinary search without AI, omit `configure-ai` and use `--no-ai` for CLI searches or uncheck AI in the browser.
+Press Enter after pasting the LLM provider key. It is stored only in the Git-ignored `.env`. Skip `configure-ai` to run without AI. Keep this terminal open and run the remaining commands in another terminal.
 
-Leave this terminal running. Open <http://127.0.0.1:8000> for the application and <http://127.0.0.1:8000/docs> for Swagger. Press Ctrl+C to stop the server.
-
-To configure or replace the AI key later, activate the environment and run the command by itself, then restart the server:
-
-```sh
-source .venv/bin/activate
-search-engine configure-ai
-```
-
-Repository: <https://github.com/TechnoDamo/mini-search-engine>. Release: [`v1.0.0`](https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0). [Published documentation](https://technodamo.github.io/mini-search-engine/).
-
-The browser has Search, Documents, Web Resources, Collections, Operation History and Settings. Operation History has Operations and Activity tabs. Configuration edits require a restart. Repeated seeds create independent documents and uniquely named collections.
-
-## Main workflows
-
-With the server running, use **another terminal**:
+## Uninstall
 
 ```sh
 cd mini-search-engine
 source .venv/bin/activate
-search-engine document add demo/python.txt --title "Python notes"
-search-engine search "python testing" --mode and --no-ai
-search-engine search "positional inverted index" --mode phrase --no-ai --json
-search-engine document list --limit 20 --offset 0
-search-engine collection create "Reading" --type mixed
-search-engine web add https://example.com/ --type website
-search-engine index rebuild
-search-engine operation list
+search-engine uninstall    # remove database, .env, lock files and caches
 ```
-
-Use the IDs printed by commands for `document show/edit/replace/delete`, `collection add/remove/web-add/web-remove/impact/delete`, `web refresh/delete` and `operation show/cancel`. Run any command with `--help` for its arguments. `web refresh-all` refreshes configured sources; `live-search "query" --no-ai` queues refresh followed by search. Background commands return an operation ID; inspect its persisted status/result rather than assuming enqueue means completion. `demo-seed` and its nested alias `demo seed` work through the running API.
-
-Documents added through the CLI appear in the browser. Browser edits immediately update CLI results. OR is default; AND requires all distinct words; phrase requires the complete consecutive normalized token sequence. Ranking is BM25 within the selected source/collection scope, ordered by score descending and ID ascending. Results include original-text snippets and shared viewer links, with match navigation.
-
-Collection membership references existing documents. Removing a membership differs from global deletion. Web membership inherits descendants; exclusions are persistent and specific to a collection. Collection deletion defaults to keeping documents; exclusive/shared global deletion requires explicit controls and confirmation.
-
-## Uninstall
-
-To remove the database, local `.env`, and cache directories:
-
-```sh
-source .venv/bin/activate
-search-engine uninstall
-```
-
-This deletes `data/search.sqlite3`, process lock files, `.env`, and Python bytecode/pytest/mypy/Ruff caches. Run `setup --seed` afterward for a fresh environment.
 
 ## Test corpus
 
-With the server running in one terminal, create a richer collection with six topical documents plus a live HTTPBin sample:
+Run with the server running:
 
 ```sh
+cd mini-search-engine
 source .venv/bin/activate
-search-engine demo test-corpus
+search-engine demo test-corpus                              # six topics + HTTPBin sample + collection
+search-engine search "python testing" --mode and --no-ai   # AND search in the corpus
+search-engine search "positional inverted index" --mode phrase --no-ai  # exact phrase
 ```
 
-Then search the collection:
+## Main workflows
 
 ```sh
-search-engine search "python testing" --mode and --collection <id>
-search-engine search "positional inverted index" --mode phrase
+# Add and manage documents
+search-engine document add demo/python.txt --title "Python notes"   # upload TXT/PDF/DOCX
+search-engine document list --limit 20 --offset 0                    # paginate documents
+search-engine document show 1                                        # view document and metadata
+search-engine document edit 1 demo/testing.txt                       # replace text from a file
+search-engine document replace 1 demo/python.txt                     # replace original file
+search-engine document delete 1                                      # delete globally
+
+# Search
+search-engine search "python testing" --mode or                      # any word
+search-engine search "python testing" --mode and --no-ai             # all words, no AI
+search-engine search "positional inverted index" --mode phrase       # exact normalized phrase
+search-engine search "python" --source local --json                  # local sources, JSON output
+search-engine search "python" --collection 1 --limit 10              # restrict to collection
+search-engine live-search "python testing" --no-ai                   # refresh configured sources, then search
+
+# Collections
+search-engine collection create "Reading" --type mixed              # local, web or mixed
+search-engine collection list --limit 20 --offset 0                  # list collections
+search-engine collection add 1 1                                     # collection ID, document ID
+search-engine collection remove 1 1                                  # remove local membership
+search-engine collection edit 1 "Renamed" --type mixed               # rename or change type
+search-engine collection impact 1                                    # shared vs exclusive documents
+search-engine collection web-add 1 2                                 # collection ID, web resource ID
+search-engine collection web-remove 1 2                              # remove or exclude web subtree
+search-engine collection delete 1                                    # keep member documents by default
+search-engine collection delete 1 --exclusive --shared --confirm     # delete shared documents too
+
+# Websites
+search-engine web add https://example.com/ --type website           # page, section or website
+search-engine web list --limit 20 --offset 0                         # list web resources
+search-engine web refresh 2                                          # queue refresh for resource 2
+search-engine web refresh-all                                        # queue all full-coverage sources
+search-engine web delete 2                                           # delete web resource
+
+# Index and history
+search-engine index rebuild                                          # queue full index rebuild
+search-engine operation list --limit 20 --offset 0                   # background operations
+search-engine operation show 1                                       # inspect status and result
+search-engine operation cancel 1                                     # cancel queued or running work
+search-engine activity list --limit 20 --offset 0                    # meaningful action history
+search-engine activity clear                                         # clear activity history
+
+# Help and configuration
+search-engine configure-ai                                           # enter or replace provider key
+search-engine --help                                                 # all commands
+search-engine document --help                                        # options for one command group
 ```
 
-## Configuration and optional AI
+## Configuration
 
-Edit [config.toml](config.toml); see the [configuration reference](docs/development/configuration.md). Environment overrides `.env`, then TOML, then defaults. Examples: `SEARCH_DATABASE`, `SEARCH_SERVER__PORT`, `SEARCH_LLM__TOP_K`. `SEARCH_API_URL` overrides the CLI connection address; keep it aligned with the server port.
+Edit `config.toml` for ranking, crawler, storage and provider settings; restart the server after changes. Environment variables override `.env`, which overrides TOML. See [configuration](docs/development/configuration.md).
 
-Run `search-engine configure-ai` (after `source .venv/bin/activate`) to enter an LLM provider API key (`ROUTERAI_API_KEY`) through a hidden prompt. It creates or updates only that setting in `.env` with owner-only file permissions. Restart the server after setting the key. The key is optional — ordinary search works without it; use `--no-ai` or uncheck AI in the browser to disable generation. Selected document excerpts are transmitted externally only when generation is requested.
+## Repository
 
-The explicit paid smoke test uses synthetic text and is excluded from ordinary tests/CI:
-
-```sh
-source .venv/bin/activate
-python scripts/routerai_smoke.py
-```
-
-## Checks and documentation
-
-```sh
-source .venv/bin/activate
-pytest -q
-ruff check src tests scripts benchmarks
-ruff format --check src tests scripts benchmarks
-mypy src --ignore-missing-imports
-mkdocs build --strict
-python benchmarks/profile_search.py
-```
-
-For real browser checks, install Chromium with `playwright install chromium` (after activating the virtual environment), then run pytest with `RUN_BROWSER_TESTS=1` in the environment. Linux CI runs that workflow; the general CI matrix includes Linux, macOS and Windows. See [verification status](docs/development/status.md) for actual run evidence.
-
-Documentation includes [architecture](docs/architecture/index.md), [object model](docs/architecture/object-model.md), [sequence diagrams](docs/architecture/sequences.md), [database](docs/database/index.md), [algorithms](docs/algorithms/index.md), [requirement traceability](docs/development/traceability.md), [demonstration](docs/development/demo.md), [profiling](benchmarks/README.md) and a [real bug investigation](docs/development/bug-investigation.md). MkDocs generates the Python source reference. SVGs are editable and their generators are in `scripts/`.
-
-## Project structure
-
-```
-domain/        Entity identities, immutable values, lexical algorithms
-application/   Use cases and Provider/Repository Protocols
-infrastructure/ SQLite stores, migrations, HTTPX fetcher, RouterAI adapter
-interfaces/    FastAPI, Typer CLI, vanilla frontend assets
-bootstrap.py   Constructor injection and dependency graph
-tests/         unit/, integration/, e2e/ with temporary real databases
-scripts/       SVG generators, smoke test, profiling workload
-```
-
-![Layered application architecture](docs/assets/diagrams/architecture.svg)
-
-![Repository tree](docs/assets/diagrams/repository.svg)
-
-## Limits
-
-The server is localhost-only, single-process and has no account/authentication system. Documents retain extracted text rather than original binaries or formatting. PDF OCR, JavaScript website execution, embeddings, morphology, query caching and historical document versions are excluded. Robots restrictions and configured crawl limits may prevent exhaustive discovery. A failed refresh preserves old searchable text; requested full coverage is not a claim of exhaustive indexing. Activity history includes local queries and can be cleared. Credentials, runtime databases and private material must not be published.
+![Repository map](docs/assets/diagrams/repository.svg)
