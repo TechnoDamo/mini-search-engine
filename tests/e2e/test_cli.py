@@ -10,11 +10,11 @@ import httpx
 
 
 def test_cli_and_server_share_database(tmp_path):
-    # CLI currently targets the default port; reserve this test for 8000 only when free.
     with socket.socket() as probe:
-        if probe.connect_ex(("127.0.0.1", 8000)) == 0:
-            return
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
     environment = __import__("os").environ.copy()
+    environment["SEARCH_API_URL"] = f"http://127.0.0.1:{port}"
     environment["SEARCH_DATABASE"] = str(tmp_path / "cli.sqlite3")
     server = subprocess.Popen(
         [
@@ -25,7 +25,7 @@ def test_cli_and_server_share_database(tmp_path):
             "--host",
             "127.0.0.1",
             "--port",
-            "8000",
+            str(port),
         ],
         env=environment,
         stdout=subprocess.DEVNULL,
@@ -34,7 +34,10 @@ def test_cli_and_server_share_database(tmp_path):
     try:
         for _ in range(30):
             try:
-                if httpx.get("http://127.0.0.1:8000/api/v1/health", timeout=0.2).status_code == 200:
+                if (
+                    httpx.get(f"http://127.0.0.1:{port}/api/v1/health", timeout=0.2).status_code
+                    == 200
+                ):
                     break
             except httpx.RequestError:
                 time.sleep(0.1)
@@ -45,6 +48,7 @@ def test_cli_and_server_share_database(tmp_path):
         add = subprocess.run(
             [str(Path(sys.executable).with_name("search-engine")), "document", "add", str(file)],
             check=False,
+            env=environment,
             capture_output=True,
             text=True,
         )

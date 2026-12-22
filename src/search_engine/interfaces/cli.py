@@ -1,6 +1,7 @@
 """HTTP-backed command line for the shared local application."""
 
 import json
+import os
 from pathlib import Path
 
 import httpx
@@ -15,7 +16,7 @@ app.add_typer(document, name="document")
 app.add_typer(collection, name="collection")
 app.add_typer(index, name="index")
 app.add_typer(activity, name="activity")
-BASE = "http://127.0.0.1:8000/api/v1"
+BASE = os.environ.get("SEARCH_API_URL", "http://127.0.0.1:8000").rstrip("/") + "/api/v1"
 
 
 def request(method: str, path: str, **kwargs):

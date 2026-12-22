@@ -17,3 +17,4 @@ dist/
 *.db-*
 .DS_Store
 /docs/development/sources/
+build/
