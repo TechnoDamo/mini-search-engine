@@ -41,14 +41,15 @@ With the server running, use **another terminal**:
 
 ```sh
 cd mini-search-engine
-uv run --no-editable search-engine document add demo/python.txt --title "Python notes"
-uv run --no-editable search-engine search "python testing" --mode and --no-ai
-uv run --no-editable search-engine search "positional inverted index" --mode phrase --no-ai --json
-uv run --no-editable search-engine document list --limit 20 --offset 0
-uv run --no-editable search-engine collection create "Reading" --type mixed
-uv run --no-editable search-engine web add https://example.com/ --type website
-uv run --no-editable search-engine index rebuild
-uv run --no-editable search-engine operation list
+source .venv/bin/activate
+search-engine document add demo/python.txt --title "Python notes"
+search-engine search "python testing" --mode and --no-ai
+search-engine search "positional inverted index" --mode phrase --no-ai --json
+search-engine document list --limit 20 --offset 0
+search-engine collection create "Reading" --type mixed
+search-engine web add https://example.com/ --type website
+search-engine index rebuild
+search-engine operation list
 ```
 
 Use the IDs printed by commands for `document show/edit/replace/delete`, `collection add/remove/web-add/web-remove/impact/delete`, `web refresh/delete` and `operation show/cancel`. Run any command with `--help` for its arguments. `web refresh-all` refreshes configured sources; `live-search "query" --no-ai` queues refresh followed by search. Background commands return an operation ID; inspect its persisted status/result rather than assuming enqueue means completion. `demo-seed` and its nested alias `demo seed` work through the running API.
@@ -62,7 +63,8 @@ Collection membership references existing documents. Removing a membership diffe
 To remove the database, local `.env`, and cache directories:
 
 ```sh
-uv run --no-editable search-engine uninstall
+source .venv/bin/activate
+search-engine uninstall
 ```
 
 This deletes `data/search.sqlite3`, process lock files, `.env`, and Python bytecode/pytest/mypy/Ruff caches. Run `setup --seed` afterward for a fresh environment.
@@ -72,40 +74,43 @@ This deletes `data/search.sqlite3`, process lock files, `.env`, and Python bytec
 With the server running in one terminal, create a richer collection with six topical documents plus a live HTTPBin sample:
 
 ```sh
-uv run --no-editable search-engine demo test-corpus
+source .venv/bin/activate
+search-engine demo test-corpus
 ```
 
 Then search the collection:
 
 ```sh
-uv run --no-editable search-engine search "python testing" --mode and --collection <id>
-uv run --no-editable search-engine search "positional inverted index" --mode phrase
+search-engine search "python testing" --mode and --collection <id>
+search-engine search "positional inverted index" --mode phrase
 ```
 
 ## Configuration and optional AI
 
 Edit [config.toml](config.toml); see the [configuration reference](docs/development/configuration.md). Environment overrides `.env`, then TOML, then defaults. Examples: `SEARCH_DATABASE`, `SEARCH_SERVER__PORT`, `SEARCH_LLM__TOP_K`. `SEARCH_API_URL` overrides the CLI connection address; keep it aligned with the server port.
 
-Run `source .venv/bin/activate; search-engine configure-ai` to enter an LLM provider API key (`ROUTERAI_API_KEY`) through a hidden prompt. It creates or updates only that setting in `.env` with owner-only file permissions. Restart the server after setting the key. The key is optional — ordinary search works without it; use `--no-ai` or uncheck AI in the browser to disable generation. Selected document excerpts are transmitted externally only when generation is requested.
+Run `search-engine configure-ai` (after `source .venv/bin/activate`) to enter an LLM provider API key (`ROUTERAI_API_KEY`) through a hidden prompt. It creates or updates only that setting in `.env` with owner-only file permissions. Restart the server after setting the key. The key is optional — ordinary search works without it; use `--no-ai` or uncheck AI in the browser to disable generation. Selected document excerpts are transmitted externally only when generation is requested.
 
 The explicit paid smoke test uses synthetic text and is excluded from ordinary tests/CI:
 
 ```sh
-uv run --no-editable python scripts/routerai_smoke.py
+source .venv/bin/activate
+python scripts/routerai_smoke.py
 ```
 
 ## Checks and documentation
 
 ```sh
-uv run --no-editable pytest -q
-uv run --no-editable ruff check src tests scripts benchmarks
-uv run --no-editable ruff format --check src tests scripts benchmarks
-uv run --no-editable mypy src --ignore-missing-imports
-uv run --no-editable mkdocs build --strict
-uv run --no-editable python benchmarks/profile_search.py
+source .venv/bin/activate
+pytest -q
+ruff check src tests scripts benchmarks
+ruff format --check src tests scripts benchmarks
+mypy src --ignore-missing-imports
+mkdocs build --strict
+python benchmarks/profile_search.py
 ```
 
-For real browser checks, install Chromium with `uv run --no-editable playwright install chromium`, then run pytest with `RUN_BROWSER_TESTS=1` in the environment. Linux CI runs that workflow; the general CI matrix includes Linux, macOS and Windows. See [verification status](docs/development/status.md) for actual run evidence.
+For real browser checks, install Chromium with `playwright install chromium` (after activating the virtual environment), then run pytest with `RUN_BROWSER_TESTS=1` in the environment. Linux CI runs that workflow; the general CI matrix includes Linux, macOS and Windows. See [verification status](docs/development/status.md) for actual run evidence.
 
 Documentation includes [architecture](docs/architecture/index.md), [object model](docs/architecture/object-model.md), [sequence diagrams](docs/architecture/sequences.md), [database](docs/database/index.md), [algorithms](docs/algorithms/index.md), [requirement traceability](docs/development/traceability.md), [demonstration](docs/development/demo.md), [profiling](benchmarks/README.md) and a [real bug investigation](docs/development/bug-investigation.md). MkDocs generates the Python source reference. SVGs are editable and their generators are in `scripts/`.
 
