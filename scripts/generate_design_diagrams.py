@@ -1,11 +1,9 @@
 """Render class, dependency, algorithm and nested repository diagrams as editable SVG."""
 
 import ast
-import html
 import subprocess
-from pathlib import Path
-
 from html import escape
+from pathlib import Path
 
 from diagram_style import themed_svg
 
@@ -18,17 +16,17 @@ def cards(filename, title, items, edges=()):
     rows = (len(items) + 2) // 3
     height = 90 + rows * 240
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><title>{html.escape(title)}</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">{html.escape(title)}</text>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><title>{escape(title)}</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">{escape(title)}</text>'
     ]
     for index, (name, lines) in enumerate(items):
         x = 25 + (index % 3) * 460
         y = 70 + (index // 3) * 240
         parts.append(
-            f'<rect x="{x}" y="{y}" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="{x + 14}" y="{y + 27}" font-size="16" font-weight="600">{html.escape(name)}</text><line x1="{x}" y1="{y + 40}" x2="{x + 420}" y2="{y + 40}" stroke="#8ca1b9"/>'
+            f'<rect x="{x}" y="{y}" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="{x + 14}" y="{y + 27}" font-size="16" font-weight="600">{escape(name)}</text><line x1="{x}" y1="{y + 40}" x2="{x + 420}" y2="{y + 40}" stroke="#8ca1b9"/>'
         )
         for line, text in enumerate(lines[:7]):
             parts.append(
-                f'<text x="{x + 14}" y="{y + 63 + line * 17}" font-size="12">{html.escape(text)}</text>'
+                f'<text x="{x + 14}" y="{y + 63 + line * 17}" font-size="12">{escape(text)}</text>'
             )
     for source, target, label in edges:
         x1 = 235 + (source % 3) * 460
@@ -36,10 +34,335 @@ def cards(filename, title, items, edges=()):
         x2 = 235 + (target % 3) * 460
         y2 = 70 + (target // 3) * 240
         parts.append(
-            f'<path d="M{x1},{y1} L{x2},{y2}" stroke="#315b9e" fill="none" marker-end="url(#arrow)"/><text x="{(x1 + x2) / 2 + 5}" y="{(y1 + y2) / 2}" font-size="10">{html.escape(label)}</text>'
+            f'<path d="M{x1},{y1} L{x2},{y2}" stroke="#315b9e" fill="none" marker-end="url(#arrow)"/><text x="{(x1 + x2) / 2 + 5}" y="{(y1 + y2) / 2}" font-size="10">{escape(label)}</text>'
         )
     parts.append("</g></svg>")
     (OUT / filename).write_text(themed_svg("\n".join(parts)))
+
+
+def repository():
+    tracked = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.splitlines()
+    files = [Path(file) for file in tracked if "__pycache__" not in file]
+    root_names = [
+        name
+        for name in (
+            "README.md",
+            "pyproject.toml",
+            "uv.lock",
+            "config.toml",
+            "mkdocs.yml",
+            ".env.example",
+            ".gitignore",
+        )
+        if name in tracked
+    ]
+
+    def atom(x, y, width, height, name, accent, size=15):
+        return (
+            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" fill="#ffffff" stroke="{accent}" stroke-opacity=".22" stroke-width="1.5"/>'
+            f'<rect x="{x + 14}" y="{y + height / 2 - 6}" width="12" height="12" rx="4" fill="{accent}"/>'
+            f'<text x="{x + 34}" y="{y + height / 2 + size * 0.35}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{size}" font-weight="550" fill="#182238">{escape(name)}</text>'
+        )
+
+    def folder(x, y, size, title, subtitle, accent, tint):
+        return (
+            f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="30" fill="{tint}" stroke="{accent}" stroke-width="2.5"/>'
+            f'<rect x="{x + 24}" y="{y + 22}" width="44" height="6" rx="3" fill="{accent}"/>'
+            f'<text x="{x + 24}" y="{y + 58}" font-size="25" font-weight="750" fill="#15203a">{escape(title)}</text>'
+            f'<text x="{x + 24}" y="{y + 80}" font-size="13" font-weight="550" fill="#65738c">{escape(subtitle)}</text>'
+        )
+
+    def file_names(prefix, nested=False):
+        prefix_path = Path(prefix)
+        result = []
+        for path in files:
+            if path == prefix_path or prefix_path not in path.parents:
+                continue
+            relative = path.relative_to(prefix_path)
+            if (len(relative.parts) == 1) == (not nested):
+                result.append(relative.name)
+        return sorted(result)
+
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="2740" height="2360" viewBox="0 0 2740 2360"><title>Repository squares: packages, subfolders and atomic files</title><rect width="100%" height="100%" fill="#f4f7fc"/><text x="70" y="66" font-size="42" font-weight="800" letter-spacing="-1.2" fill="#101b31">Repository map</text><text x="70" y="101" font-size="18" font-weight="500" fill="#65738c">Every folder is a square, every subfolder lives inside it, and every tracked file is one atomic tile.</text><text x="2670" y="82" text-anchor="end" font-size="17" font-weight="650" fill="#65738c">generated from git ls-files</text>'
+    ]
+
+    # src/search_engine/ root square and its three top-level modules
+    parts.append(
+        folder(
+            70,
+            170,
+            1450,
+            "src/search_engine/",
+            "application source package · 4 layers + 3 root modules",
+            "#4f46e5",
+            "#eef2ff",
+        )
+    )
+    for index, name in enumerate(file_names("src/search_engine")):
+        parts.append(atom(880 + index * 194, 194, 180, 58, name, "#4f46e5", 12))
+
+    # domain/
+    x, y = 120, 280
+    parts.append(
+        folder(
+            x,
+            y,
+            650,
+            "domain/",
+            f"{len(file_names('src/search_engine/domain'))} atomic files · entities and algorithms",
+            "#7c3aed",
+            "#f5f0ff",
+        )
+    )
+    for index, name in enumerate(file_names("src/search_engine/domain")):
+        parts.append(
+            atom(
+                x + 22 + (index % 2) * 310,
+                y + 98 + (index // 2) * 274,
+                296,
+                256,
+                name,
+                "#7c3aed",
+                20,
+            )
+        )
+
+    # application/
+    x, y = 795, 280
+    parts.append(
+        folder(
+            x,
+            y,
+            650,
+            "application/",
+            f"{len(file_names('src/search_engine/application'))} atomic files · use cases and contracts",
+            "#2563eb",
+            "#eff6ff",
+        )
+    )
+    for index, name in enumerate(file_names("src/search_engine/application")):
+        parts.append(
+            atom(
+                x + 22 + (index % 2) * 310,
+                y + 98 + (index // 2) * 135,
+                296,
+                122,
+                name,
+                "#2563eb",
+                15,
+            )
+        )
+
+    # infrastructure/ with migrations/ and prompts/ sub-squares
+    x, y = 120, 955
+    infra_files = file_names("src/search_engine/infrastructure")
+    parts.append(
+        folder(
+            x,
+            y,
+            650,
+            "infrastructure/",
+            f"{len(infra_files)} direct files · 2 nested squares",
+            "#0d9488",
+            "#eefcf9",
+        )
+    )
+    migrations = file_names("src/search_engine/infrastructure/migrations")
+    prompts = file_names("src/search_engine/infrastructure/prompts")
+    parts.append(
+        folder(
+            x + 22,
+            y + 92,
+            258,
+            "migrations/",
+            f"{len(migrations)} SQL migrations",
+            "#0d9488",
+            "#d9fbf4",
+        )
+    )
+    for index, name in enumerate(migrations):
+        parts.append(atom(x + 36, y + 156 + index * 88, 230, 76, name, "#0d9488", 12))
+    parts.append(
+        folder(
+            x + 294, y + 92, 258, "prompts/", f"{len(prompts)} prompt file", "#0f766e", "#d9fbf4"
+        )
+    )
+    for name in prompts:
+        parts.append(atom(x + 308, y + 172, 230, 142, name, "#0f766e", 12))
+    for index, name in enumerate(infra_files):
+        parts.append(
+            atom(
+                x + 22 + (index % 3) * 202,
+                y + 372 + (index // 3) * 80,
+                192,
+                70,
+                name,
+                "#0d9488",
+                11.5,
+            )
+        )
+
+    # interfaces/ with static/ and static/icons/ nested squares
+    x, y = 795, 955
+    interface_files = file_names("src/search_engine/interfaces")
+    parts.append(
+        folder(
+            x,
+            y,
+            650,
+            "interfaces/",
+            f"{len(interface_files)} direct files · static/ contains icons/",
+            "#db2777",
+            "#fff1f8",
+        )
+    )
+    for index, name in enumerate(interface_files):
+        parts.append(atom(x + 22 + index * 202, y + 92, 192, 66, name, "#db2777", 12))
+    sx, sy, ss = x + 90, y + 170, 470
+    parts.append(folder(sx, sy, ss, "static/", "browser application assets", "#be185d", "#ffe4f1"))
+    for index, name in enumerate(file_names("src/search_engine/interfaces/static")):
+        parts.append(atom(sx + 16, sy + 92 + index * 112, 142, 102, name, "#be185d", 11.5))
+    ix, iy, isize = sx + 170, sy + 92, 260
+    parts.append(folder(ix, iy, isize, "icons/", "Lucide SVG icons", "#9d174d", "#fff0f7"))
+    icon_files = file_names("src/search_engine/interfaces/static/icons")
+    for index, name in enumerate(icon_files):
+        parts.append(
+            atom(
+                ix + 12 + (index % 2) * 118,
+                iy + 28 + 70 + (index // 2) * 36,
+                112,
+                28,
+                name,
+                "#9d174d",
+                9,
+            )
+        )
+
+    # tests/ square with three subfolder squares and one large atomic conftest tile
+    parts.append(
+        folder(
+            1550,
+            170,
+            1000,
+            "tests/",
+            "15 tracked files · 3 package squares + shared fixtures",
+            "#d97706",
+            "#fff8eb",
+        )
+    )
+    for name in file_names("tests"):
+        parts.append(
+            f'<rect x="1560" y="206" width="200" height="30" rx="10" fill="#fff" stroke="#d97706" stroke-opacity=".25"/>'
+            f'<rect x="1575" y="218" width="8" height="8" rx="3" fill="#d97706"/>'
+            f'<text x="1591" y="226" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="650" fill="#182238">{escape(name)}</text>'
+        )
+    test_groups = [
+        ("e2e/", 40, 285, "#d97706", "#fff3d4", "test_api · browser · cli", 1),
+        (
+            "integration/",
+            490,
+            285,
+            "#ca8a04",
+            "#fef9df",
+            "core · crawler · formats · operations",
+            2,
+        ),
+        ("unit/", 40, 715, "#b45309", "#fff2e0", "answers · config · identity · text", 2),
+    ]
+    for title, offset_x, offset_y, accent, tint, subtitle, columns in test_groups:
+        tx, ty = 1550 + offset_x, offset_y
+        group_dir = f"tests/{title.rstrip('/')}"
+        names = file_names(group_dir)
+        parts.append(folder(tx, ty, 430, title, f"{len(names)} test files", accent, tint))
+        inner_width = 386 if columns == 1 else 187
+        tile_height = 98 if columns == 1 else 68
+        for index, name in enumerate(names):
+            parts.append(
+                atom(
+                    tx + 22 + (index % columns) * (inner_width + 12),
+                    ty + 92 + (index // columns) * (tile_height + 12),
+                    inner_width,
+                    tile_height,
+                    name,
+                    accent,
+                    10.5 if columns == 2 else 12,
+                )
+            )
+    # conftest.py shown as a large atomic file square rather than a folder
+    cx, cy = 1550 + 490, 715
+    parts.extend(
+        [
+            f'<rect x="{cx}" y="{cy}" width="430" height="430" rx="30" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="10 9"/>',
+            f'<rect x="{cx + 131}" y="{cy + 118}" width="168" height="168" rx="42" fill="#fff1cc" stroke="#f59e0b" stroke-width="2"/>',
+            f'<rect x="{cx + 196}" y="{cy + 184}" width="38" height="38" rx="12" fill="#f59e0b"/>',
+            f'<text x="{cx + 215}" y="{cy + 338}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="26" font-weight="700" fill="#182238">conftest.py</text>',
+            f'<text x="{cx + 215}" y="{cy + 368}" text-anchor="middle" font-size="14" fill="#65738c">shared pytest fixtures · atomic file</text>',
+        ]
+    )
+
+    # project root files panel
+    parts.extend(
+        [
+            '<rect x="1550" y="1210" width="1000" height="360" rx="30" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/>',
+            '<rect x="1574" y="1232" width="44" height="6" rx="3" fill="#475569"/>',
+            '<text x="1574" y="1268" font-size="25" font-weight="750" fill="#15203a">project root</text>',
+            '<text x="1574" y="1290" font-size="13" font-weight="550" fill="#65738c">configuration, lockfile and repository metadata</text>',
+        ]
+    )
+    for index, name in enumerate(root_names):
+        parts.append(
+            atom(1574 + (index % 4) * 241, 1302 + (index // 4) * 128, 223, 112, name, "#64748b", 13)
+        )
+
+    # tooling folders as large squares
+    tooling = [
+        ("scripts/", "SVG generators, profiler and smoke test", "#2563eb", "#eff6ff", 63),
+        ("benchmarks/", "search profiling and measurements", "#0d9488", "#effcf9", 728),
+        ("demo/", "sample local text documents", "#db2777", "#fff1f8", 1393),
+        (".github/", "continuous integration", "#7c3aed", "#f4f0ff", 2058),
+    ]
+    for title, subtitle, accent, tint, tx in tooling:
+        names = file_names(title.rstrip("/"))
+        parts.append(
+            folder(tx, 1680, 620, title, f"{len(names)} direct files · {subtitle}", accent, tint)
+        )
+        if title == ".github/":
+            workflow_names = file_names(".github/workflows")
+            wx, wy = tx + 70, 1776
+            parts.append(
+                folder(
+                    wx,
+                    wy,
+                    480,
+                    "workflows/",
+                    f"{len(workflow_names)} workflow file",
+                    accent,
+                    "#ece5ff",
+                )
+            )
+            for index, name in enumerate(workflow_names):
+                parts.append(atom(wx + 30, wy + 122 + index * 100, 420, 84, name, accent, 18))
+        else:
+            count = len(names)
+            tile_height = min(140, (410 - (count - 1) * 14) // max(count, 1))
+            for index, name in enumerate(names):
+                parts.append(
+                    atom(
+                        tx + 30,
+                        1788 + index * (tile_height + 14),
+                        560,
+                        tile_height,
+                        name,
+                        accent,
+                        18,
+                    )
+                )
+
+    parts.append("</svg>")
+    (OUT / "repository.svg").write_text(themed_svg("\n".join(parts)))
 
 
 def architecture():
@@ -105,11 +428,11 @@ def architecture():
     }
     for x, y, width, height, title, lines in boxes:
         parts.append(
-            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="16" fill="{palette[title]}" stroke="#8ca1b9"/><text x="{x + 20}" y="{y + 32}" font-size="20" font-weight="600">{html.escape(title)}</text>'
+            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="16" fill="{palette[title]}" stroke="#8ca1b9"/><text x="{x + 20}" y="{y + 32}" font-size="20" font-weight="600">{escape(title)}</text>'
         )
         for index, line in enumerate(lines):
             parts.append(
-                f'<text x="{x + 20}" y="{y + 60 + index * 22}" font-size="14">{html.escape(line)}</text>'
+                f'<text x="{x + 20}" y="{y + 60 + index * 22}" font-size="14">{escape(line)}</text>'
             )
     arrows = [
         "M235,190 L610,230",
@@ -136,6 +459,7 @@ def architecture():
 
 
 def main():
+    repository()
     architecture()
     model = ast.parse((ROOT / "src/search_engine/domain/models.py").read_text())
     classes = []
@@ -325,159 +649,6 @@ def main():
             ),
         ],
     )
-    bases = ["src", "tests", "scripts", "demo", "benchmarks", ".github"]
-    tracked = subprocess.run(
-        ["git", "ls-files", "--", *bases],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.splitlines()
-    files = [Path(file) for file in tracked if "__pycache__" not in file]
-    root_files = subprocess.run(
-        [
-            "git",
-            "ls-files",
-            "--",
-            *[
-                p
-                for p in (
-                    "pyproject.toml",
-                    "uv.lock",
-                    "config.toml",
-                    "mkdocs.yml",
-                    "README.md",
-                    ".env.example",
-                    ".gitignore",
-                )
-                if (ROOT / p).exists()
-            ],
-        ],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.splitlines()
-
-    def tree(paths, root):
-        nodes = []
-        seen = set()
-        for path in paths:
-            relative = path.relative_to(root) if root else path
-            for level in range(1, len(relative.parts) + 1):
-                prefix = relative.parts[:level]
-                if prefix not in seen:
-                    seen.add(prefix)
-                    nodes.append(
-                        (level - 1, prefix[-1] + ("/" if level < len(relative.parts) else ""))
-                    )
-        return nodes
-
-    def card(x, y, width, height, title, subtitle, paths, root, accent, tint):
-        nodes = tree(paths, root)
-        parts = [
-            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="18" fill="#ffffff" stroke="#d8e2ef"/><rect x="{x}" y="{y}" width="8" height="{height}" rx="4" fill="{accent}"/><text x="{x + 30}" y="{y + 38}" font-size="20" font-weight="650" fill="#172033">{escape(title)}</text><text x="{x + 30}" y="{y + 62}" font-size="13" fill="#607089">{escape(subtitle)}</text><line x1="{x + 24}" y1="{y + 80}" x2="{x + width - 24}" y2="{y + 80}" stroke="#e6edf5"/>'
-        ]
-        for index, (depth, name) in enumerate(nodes):
-            is_folder = name.endswith("/")
-            line_y = y + 110 + index * 25
-            dot_x = x + 32 + depth * 22
-            parts.append(
-                f'<rect x="{dot_x}" y="{line_y - 12}" width="{10 if is_folder else 8}" height="{14 if is_folder else 10}" rx="3" fill="{accent if is_folder else tint}"/><text x="{dot_x + 20}" y="{line_y}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="{"600" if is_folder else "400"}" fill="{"#172033" if is_folder else "#42536b"}">{escape(name)}</text>'
-            )
-        return "\n".join(parts)
-
-    src = [p for p in files if str(p).startswith("src/search_engine/")]
-    core = [
-        p for p in src if "/domain/" in str(p) or "/application/" in str(p) or len(p.parts) == 3
-    ]
-    infra = [p for p in src if "/infrastructure/" in str(p)]
-    interfaces = [p for p in src if "/interfaces/" in str(p)]
-    tests = [p for p in files if str(p).startswith("tests/")]
-    tooling = [
-        p for p in files if str(p).split("/")[0] in {"scripts", "benchmarks", "demo", ".github"}
-    ] + [Path(p) for p in root_files]
-    row1 = max(
-        len(tree(group, root))
-        for group, root in [
-            (core, Path("src/search_engine")),
-            (infra, Path("src/search_engine")),
-            (interfaces, Path("src/search_engine")),
-        ]
-    )
-    row2 = max(len(tree(tests, Path("tests"))), len(tree(tooling, None)))
-    first_height = 135 + row1 * 25
-    second_height = 135 + row2 * 25
-    height = 130 + first_height + 28 + second_height + 45
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="{height}" viewBox="0 0 1650 {height}"><title>Repository layers, packages and files</title><rect width="100%" height="100%" fill="#f6f9fd"/><text x="50" y="50" font-size="30" font-weight="700" fill="#101c30">Repository structure</text><text x="50" y="78" font-size="15" fill="#607089">Tracked packages, subfolders and source files · generated from git ls-files</text>'
-    ]
-    parts.extend(
-        [
-            card(
-                50,
-                110,
-                490,
-                first_height,
-                "src/search_engine/",
-                "domain · application · composition",
-                core,
-                Path("src/search_engine"),
-                "#4f6bed",
-                "#a8b7ff",
-            ),
-            card(
-                570,
-                110,
-                490,
-                first_height,
-                "infrastructure/",
-                "SQLite · HTTPX crawler · LLM adapter",
-                infra,
-                Path("src/search_engine"),
-                "#0f9b8e",
-                "#83dcd3",
-            ),
-            card(
-                1090,
-                110,
-                510,
-                first_height,
-                "interfaces/",
-                "FastAPI · Typer CLI · browser assets",
-                interfaces,
-                Path("src/search_engine"),
-                "#9b5de5",
-                "#d4b3fa",
-            ),
-            card(
-                50,
-                110 + first_height + 28,
-                850,
-                second_height,
-                "tests/",
-                "unit · integration · end-to-end workflows",
-                tests,
-                Path("tests"),
-                "#e8871e",
-                "#f6c58f",
-            ),
-            card(
-                930,
-                110 + first_height + 28,
-                670,
-                second_height,
-                "project root & tooling",
-                "scripts · benchmarks · demo · CI · configuration",
-                tooling,
-                None,
-                "#e0527d",
-                "#f3aac0",
-            ),
-        ]
-    )
-    parts.append("</svg>")
-    (OUT / "repository.svg").write_text(themed_svg("\n".join(parts)))
 
 
 if __name__ == "__main__":

@@ -1,102 +1,175 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta name="theme-color" content="#7c3aed"/>
 <title>Mini Search Engine</title>
 <link href="/assets/style.css" rel="stylesheet"/>
 </head>
 <body>
-<header>
+<header class="app-header">
+<a class="brand" href="/">
+<span class="brand-mark"><img alt="" src="/assets/icons/search.svg"/></span>
+<div class="brand-copy">
 <h1>Mini Search Engine</h1>
-<nav>
-<a href="#search"><img alt="" height="17" src="/assets/icons/search.svg" width="17"/>Search</a><a href="#documents"><img alt="" height="17" src="/assets/icons/files.svg" width="17"/>Documents</a><a href="#web"><img alt="" height="17" src="/assets/icons/globe.svg" width="17"/>Web Resources</a><a href="#history"><img alt="" height="17" src="/assets/icons/history.svg" width="17"/>Operation History</a><a href="#settings"><img alt="" height="17" src="/assets/icons/settings.svg" width="17"/>Settings</a><a href="#collections"><img alt="" height="17" src="/assets/icons/folder.svg" width="17"/>Collections</a><a href="/docs">API</a>
+<span>Local documents · web sources · one index</span>
+</div>
+</a>
+<nav aria-label="Primary">
+<a href="#search"><img alt="" src="/assets/icons/search.svg"/>Search</a>
+<a href="#documents"><img alt="" src="/assets/icons/files.svg"/>Documents</a>
+<a href="#collections"><img alt="" src="/assets/icons/folder.svg"/>Collections</a>
+<a href="#web"><img alt="" src="/assets/icons/globe.svg"/>Web</a>
+<a href="#history"><img alt="" src="/assets/icons/history.svg"/>History</a>
+<a href="#settings"><img alt="" src="/assets/icons/settings.svg"/>Settings</a>
+<a class="api-link" href="/docs">API</a>
 </nav>
 </header>
-<main>
-<section id="search">
-<h2>Search</h2>
+<main class="bento">
+<section class="panel search-panel" id="search">
+<div class="section-head">
+<span class="icon-badge badge-violet"><img alt="" src="/assets/icons/search.svg"/></span>
+<div>
+<span class="eyebrow">Lexical search</span>
+<h2>Find the right passage</h2>
+</div>
+</div>
 <form id="search-form">
-<input id="query" placeholder="Search your documents" required=""/><select id="mode">
-<option value="or">OR</option>
-<option value="and">AND</option>
-<option value="phrase">Exact phrase</option></select><select id="source">
+<input autocomplete="off" id="query" placeholder="Search documents, collections and websites…" required=""/>
+<select aria-label="Search mode" id="mode">
+<option value="or">OR · any word</option>
+<option value="and">AND · all words</option>
+<option value="phrase">Exact phrase</option>
+</select>
+<select aria-label="Source scope" id="source">
 <option value="all">All sources</option>
 <option value="local">Local only</option>
-<option value="web">Web only</option></select><input id="scope-collections" placeholder="Collection IDs, comma separated"/><label><input id="live-search" type="checkbox"/>Refresh sources
-            first</label><button>Search</button>
+<option value="web">Web only</option>
+</select>
+<input id="scope-collections" placeholder="Collection IDs" aria-label="Collection IDs"/>
+<label class="live-toggle"><input id="live-search" type="checkbox"/><span>Refresh sources first</span></label>
+<button class="primary-button" type="submit"><img alt="" src="/assets/icons/search.svg"/>Search</button>
 </form>
-<label><input checked="" id="generate-answer" type="checkbox"/>Generate AI
-          answer</label>
-<p>
-          When enabled, selected document excerpts are sent to the configured AI
-          provider.
-        </p>
+<div class="ai-control">
+<label class="switch-label"><input checked="" id="generate-answer" type="checkbox"/><span>Generate an AI answer</span></label>
+<p>Optional: selected excerpts are sent to the configured AI provider. Ordinary results always stay available.</p>
+</div>
 <div id="answer"></div>
 <div id="results"></div>
-<button id="search-prev">Previous results</button><button id="search-next">Next results</button>
+<div class="pager">
+<button id="search-prev" type="button">Previous results</button>
+<button id="search-next" type="button">Next results</button>
+</div>
 </section>
-<section id="documents">
+<section class="panel documents-panel" id="documents">
+<div class="section-head">
+<span class="icon-badge badge-blue"><img alt="" src="/assets/icons/files.svg"/></span>
+<div>
+<span class="eyebrow">Local content</span>
 <h2>Documents</h2>
-<form id="add-form">
-<input id="title" placeholder="Title" required=""/><textarea id="text" placeholder="Document text" required=""></textarea><button>Add document</button>
+</div>
+</div>
+<form class="stack-form" id="add-form">
+<input id="title" placeholder="Document title" required=""/>
+<textarea id="text" placeholder="Write or paste document text…" required=""></textarea>
+<button class="primary-button" type="submit">Add document</button>
 </form>
-<form id="upload-form">
-<input accept=".txt,.pdf,.docx" id="file" required="" type="file"/><button>Upload</button>
+<form class="upload-form" id="upload-form">
+<input accept=".txt,.pdf,.docx" id="file" required="" type="file"/>
+<button type="submit">Upload file</button>
 </form>
 <div id="document-list"></div>
 </section>
-<section hidden="" id="viewer">
-<h2 id="viewer-title"></h2>
-<a hidden="" id="original-url" rel="noopener noreferrer" target="_blank">Open original website</a>
-<div id="viewer-text"></div>
-<span id="match-count"></span><button id="match-prev">Previous match</button><button id="match-next">Next match</button><button id="viewer-close">Close</button>
-</section>
-<section id="collections">
+<section class="panel collections-panel" id="collections">
+<div class="section-head">
+<span class="icon-badge badge-pink"><img alt="" src="/assets/icons/folder.svg"/></span>
+<div>
+<span class="eyebrow">Organize</span>
 <h2>Collections</h2>
-<form id="collection-form"><select aria-label="Collection type" id="collection-type"><option value="mixed">mixed</option><option value="local">local</option><option value="web">web</option></select>
-<input id="collection-name" placeholder="Collection name" required=""/><button>Create</button>
+</div>
+</div>
+<form class="stack-form" id="collection-form">
+<input id="collection-name" placeholder="Collection name" required=""/>
+<select aria-label="Collection type" id="collection-type">
+<option value="mixed">Mixed sources</option>
+<option value="local">Local documents</option>
+<option value="web">Web resources</option>
+</select>
+<button class="primary-button" type="submit">Create collection</button>
 </form>
 <div id="collection-list"></div>
 </section>
-<section id="web">
-<h2>Web Resources</h2>
-<form id="web-form">
-<input id="web-url" placeholder="https://example.com/" required="" type="url"/><select id="web-type">
-<option>page</option>
-<option>section</option>
-<option>website</option></select><button>Add source</button>
+<section class="panel web-panel" id="web">
+<div class="section-head">
+<span class="icon-badge badge-teal"><img alt="" src="/assets/icons/globe.svg"/></span>
+<div>
+<span class="eyebrow">Configured sources</span>
+<h2>Web resources</h2>
+</div>
+</div>
+<form class="stack-form" id="web-form">
+<input id="web-url" placeholder="https://example.com/" required="" type="url"/>
+<select aria-label="Resource type" id="web-type">
+<option value="page">Single page</option>
+<option value="section">Section</option>
+<option value="website">Entire website</option>
+</select>
+<button class="primary-button" type="submit">Add source</button>
 </form>
-<button id="refresh-all-web">Refresh all configured sources</button>
+<button id="refresh-all-web" type="button">Refresh all sources</button>
 <div id="web-list"></div>
 </section>
-<section id="history">
-<h2>Operation History</h2>
-<div role="tablist">
-<button aria-selected="true" id="operations-tab" role="tab" type="button">
-            Operations</button><button aria-selected="false" id="activity-tab" role="tab" type="button">
-            Activity
-          </button>
+<section class="panel history-panel" id="history">
+<div class="section-head">
+<span class="icon-badge badge-amber"><img alt="" src="/assets/icons/history.svg"/></span>
+<div>
+<span class="eyebrow">Background work</span>
+<h2>Operation history</h2>
+</div>
+</div>
+<div role="tablist" aria-label="History views">
+<button aria-selected="true" id="operations-tab" role="tab" type="button">Operations</button>
+<button aria-selected="false" id="activity-tab" role="tab" type="button">Activity</button>
 </div>
 <div id="operations">
-<h2>Operations</h2>
-<button id="rebuild">Rebuild index</button><button id="operations-refresh">Refresh operations</button>
+<div class="subhead"><h3>Operations</h3><button id="operations-refresh" type="button">Refresh</button></div>
+<button id="rebuild" type="button">Rebuild index</button>
 <div id="operations-list"></div>
 </div>
 <div hidden="" id="activity">
-<h2>Activity</h2>
-<button id="activity-clear">Clear history</button><button id="activity-refresh">Refresh activity</button>
+<div class="subhead"><h3>Activity</h3><button id="activity-refresh" type="button">Refresh</button></div>
+<button id="activity-clear" type="button">Clear history</button>
 <div id="activity-list"></div>
 </div>
 </section>
-<section id="settings">
+<section class="panel settings-panel" id="settings">
+<div class="section-head">
+<span class="icon-badge badge-slate"><img alt="" src="/assets/icons/settings.svg"/></span>
+<div>
+<span class="eyebrow">Configuration</span>
 <h2>Settings</h2>
+</div>
+</div>
 <pre id="settings-values"></pre>
-<p>
-          Edit config.toml and restart the server to apply settings. Keep the
-          API key in local .env.
-        </p>
+<p>Edit <code>config.toml</code> and restart the server to apply settings. Keep API keys in the local <code>.env</code> file.</p>
+</section>
+<section hidden="" class="panel viewer-panel" id="viewer">
+<div class="section-head">
+<span class="icon-badge badge-violet"><img alt="" src="/assets/icons/files.svg"/></span>
+<div>
+<span class="eyebrow">Full document</span>
+<h2 id="viewer-title"></h2>
+</div>
+</div>
+<div class="viewer-tools">
+<a hidden="" id="original-url" rel="noopener noreferrer" target="_blank">Open original website</a>
+<span id="match-count"></span>
+<button id="match-prev" type="button">Previous match</button>
+<button id="match-next" type="button">Next match</button>
+<button id="viewer-close" type="button">Close</button>
+</div>
+<div id="viewer-text"></div>
 </section>
 <p id="message" role="status"></p>
 </main>
