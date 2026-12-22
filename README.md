@@ -2,21 +2,36 @@
 
 A local-first search application for managed TXT, text PDF, DOCX and configured HTTPS websites. Both the browser and CLI use the same persistent positional index through a localhost API. Built for MIPT MSAI Python & Software Development, Topic 3.
 
-Repository: <https://github.com/TechnoDamo/mini-search-engine>. Release: [`v1.0.0`](https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0). [Published documentation](https://technodamo.github.io/mini-search-engine/).
+## Copy, paste and run on macOS or Linux
 
-## Install and run
-
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). From a fresh checkout:
+Git and curl are the only prerequisites. This block installs [uv](https://docs.astral.sh/uv/) when it is absent, installs the locked project and Python environment, creates demo data, asks for a RouterAI key with hidden input, and starts the server:
 
 ```sh
+git clone https://github.com/TechnoDamo/mini-search-engine.git
+cd mini-search-engine
+if ! command -v uv >/dev/null 2>&1; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+fi
 uv sync --frozen --no-editable
 uv run --frozen --no-editable search-engine setup --seed
+uv run --frozen --no-editable search-engine configure-ai
 uv run --frozen --no-editable search-engine serve
 ```
 
-Open <http://127.0.0.1:8000> for the application and <http://127.0.0.1:8000/docs> for Swagger. `setup --interactive` offers optional demo data; `serve` never seeds automatically. Stop the server before offline setup. Repeated seeds create independent documents and uniquely named collections.
+At `RouterAI API key:`, paste your key and press Enter. The key is not echoed or placed in shell history; it is saved only in the local, Git-ignored `.env` file. To use ordinary search without AI, omit `configure-ai` and use `--no-ai` for CLI searches or uncheck AI in the browser.
 
-The browser has Search, Documents, Web Resources, Collections, Operation History and Settings. Operation History has Operations and Activity tabs. Configuration edits require a restart.
+Leave this terminal running. Open <http://127.0.0.1:8000> for the application and <http://127.0.0.1:8000/docs> for Swagger. Press Ctrl+C to stop the server.
+
+To configure or replace the AI key later, run this command by itself and restart the server:
+
+```sh
+uv run --frozen --no-editable search-engine configure-ai
+```
+
+Repository: <https://github.com/TechnoDamo/mini-search-engine>. Release: [`v1.0.0`](https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0). [Published documentation](https://technodamo.github.io/mini-search-engine/).
+
+The browser has Search, Documents, Web Resources, Collections, Operation History and Settings. Operation History has Operations and Activity tabs. Configuration edits require a restart. Repeated seeds create independent documents and uniquely named collections.
 
 ## Main workflows
 
@@ -43,7 +58,7 @@ Collection membership references existing documents. Removing a membership diffe
 
 Edit [config.toml](config.toml); see the [configuration reference](docs/development/configuration.md). Environment overrides `.env`, then TOML, then defaults. Examples: `SEARCH_DATABASE`, `SEARCH_SERVER__PORT`, `SEARCH_LLM__TOP_K`. `SEARCH_API_URL` overrides the CLI connection address; keep it aligned with the server port.
 
-Set `ROUTERAI_API_KEY` only in a local `.env` or process environment. The key is optional. AI answers are enabled by default but can be unchecked in the browser or disabled with `--no-ai`; ordinary indexed search works without the key or provider. Selected document excerpts are transmitted externally only when generation is requested. The configured DeepSeek model uses RouterAI's OpenAI-compatible API, bounded lexical context and validated document IDs. No embeddings are used.
+Run `uv run --frozen --no-editable search-engine configure-ai` to enter `ROUTERAI_API_KEY` through a hidden prompt. It creates or updates only that setting in the local `.env` file and applies owner-only file permissions. Restart the server afterward. Do not pass the key as a command-line argument. The key is optional. AI answers are enabled by default but can be unchecked in the browser or disabled with `--no-ai`; ordinary indexed search works without the key or provider. Selected document excerpts are transmitted externally only when generation is requested. The configured DeepSeek model uses RouterAI's OpenAI-compatible API, bounded lexical context and validated document IDs. No embeddings are used.
 
 The explicit paid smoke test uses synthetic text and is excluded from ordinary tests/CI:
 
@@ -66,19 +81,9 @@ For real browser checks, install Chromium with `uv run --no-editable playwright 
 
 Documentation includes [architecture](docs/architecture/index.md), [object model](docs/architecture/object-model.md), [sequence diagrams](docs/architecture/sequences.md), [database](docs/database/index.md), [algorithms](docs/algorithms/index.md), [requirement traceability](docs/development/traceability.md), [demonstration](docs/development/demo.md), [profiling](benchmarks/README.md) and a [real bug investigation](docs/development/bug-investigation.md). MkDocs generates the Python source reference. SVGs are editable and their generators are in `scripts/`.
 
-## Structure and course map
+## Project structure
 
 `domain/` holds identity entities, immutable values and lexical algorithms. `application/` owns use cases and repository/provider Protocols. `infrastructure/` contains explicit SQLite mapping, transaction management, migrations, extraction, HTTPS and AI adapters. `interfaces/` contains FastAPI, Typer and local frontend assets. `bootstrap.py` constructs the dependency graph. Tests are separated into unit, integration and E2E; demo documents and profiler workloads are independent of runtime data.
-
-| Course concept | Concrete example |
-| --- | --- |
-| Objects, identity, mutability and special methods | Identity dataclasses with protected IDs; frozen spans/results; collection references |
-| Composition and polymorphism | Core-owned Protocols with injected SQLite, HTTP and controlled test adapters |
-| Collections and algorithms | Posting sets/maps, Boolean operations, positional phrases, BM25 and deterministic sorting |
-| Context managers and resource ownership | Unit of Work, connection closure, HTTP streams and per-database process lock |
-| Async orchestration | One persistent FIFO worker, bounded downloads, synchronous work offloaded to threads |
-| Errors, typing and tools | Pydantic validation, stable error codes, mypy, Ruff, uv lock and GitHub Actions |
-| Testing and measurement | Independent full-scan and snippet oracles, Hypothesis, rollback/recovery checks, real CLI/browser and cProfile |
 
 ## Limits
 

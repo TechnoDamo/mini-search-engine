@@ -7,6 +7,22 @@ import time
 from pathlib import Path
 
 import httpx
+from typer.testing import CliRunner
+
+from search_engine.interfaces.cli import app
+
+
+def test_configure_ai_stores_hidden_local_credential(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("SEARCH_DATABASE=local.sqlite3\nROUTERAI_API_KEY=old\n")
+    result = CliRunner().invoke(app, ["configure-ai"], input="new-secret\n")
+    assert result.exit_code == 0, result.output
+    assert "new-secret" not in result.output
+    assert (tmp_path / ".env").read_text() == (
+        "SEARCH_DATABASE=local.sqlite3\nROUTERAI_API_KEY=new-secret\n"
+    )
+    if __import__("os").name == "posix":
+        assert (tmp_path / ".env").stat().st_mode & 0o777 == 0o600
 
 
 def test_cli_and_server_share_database(tmp_path):

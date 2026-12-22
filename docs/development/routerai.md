@@ -30,6 +30,6 @@ The live catalogue listed `openai/gpt-6.1-terra` at 108.17482 RUB per million in
 | --- | ---: | ---: | ---: | ---: | --- |
 | M1 domain and extraction | 6,215 | 138 | 0 | 0.7469 | ID deletion and nested DOCX tables; both fixed with regression tests |
 | M2 API and recovery | 6,767 | 348 | 41 | 0.9202 | Cleanup atomicity and worker-failure lock release; fixed with failure-injection tests |
-| M3 documentation and evidence | 4,223 | 655 | 516 | 0.8111 | Demo command wording and profiling-run distinction; both registered CLI aliases verified and documentation clarified |
+| M4 documentation and setup improvements | 196 | 330 | 287 | 0.3549 | No raw Mermaid, plain math or missing symbols found; instructor-facing language removed |
 
 The reviews supplemented local tests and engineering review; they did not replace them.

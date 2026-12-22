@@ -2,7 +2,13 @@
 
 The FINAL BASELINE v1.0 implementation is complete locally: managed TXT/PDF/DOCX and web documents, positional Boolean/phrase search with scoped BM25, collections and exclusions, persistent maintenance/activity history, safe refresh/live search, optional grounded RouterAI answers, and shared CLI/browser/API workflows.
 
-## Performed checks
+## Documentation and setup milestone
+
+The documentation now has grouped one-level navigation, rendered MathJax notation with a worked BM25 example, and consistently styled editable SVG diagrams. The README and home page begin with a macOS/Linux copy-and-paste setup that installs uv if needed, configures an optional RouterAI key through `search-engine configure-ai`, and separates the persistent server terminal from CLI commands.
+
+Current local checks: **63 passed, 1 skipped** for tracked tests; Ruff lint/format passed for all 49 tracked Python files; mypy passed for 31 source files; strict MkDocs passed. Chromium inspection found 28 rendered MathJax elements with no unrendered math containers, confirmed the architecture SVG loaded, and found no raw Mermaid source. `test_configure_ai_stores_hidden_local_credential` verifies hidden input, `.env` preservation and owner-only permissions.
+
+## Pre-release checks
 
 | Check | Actual result |
 | --- | --- |

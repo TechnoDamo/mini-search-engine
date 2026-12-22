@@ -1,14 +1,14 @@
-# Instructor demonstration
+# Usage walkthrough
 
-1. Install with `uv sync --frozen --no-editable`. Start `search-engine serve`.
-2. In another terminal run `search-engine demo-seed` (the equivalent nested command is `search-engine demo seed`). Open the browser Documents section and observe the same documents.
-3. Search `python testing` in AND mode. Open a result and navigate highlighted matches. Show OR and phrase mode.
-4. Edit a local document in the browser and repeat the CLI search. Explain atomic text/postings/activity replacement.
-5. Upload TXT, a text PDF, and DOCX. Invalid file types return structured errors; OCR is not supported.
-6. Create a web resource and request refresh. Inspect Operations while the persistent worker runs. Do not promise that a website permits crawling or is reachable.
+1. Follow the copy-and-paste setup on the documentation home page. Run `uv run --frozen --no-editable search-engine configure-ai` to enter an optional RouterAI key. Start `uv run --frozen --no-editable search-engine serve` and leave that terminal open.
+2. In another terminal run `uv run --frozen --no-editable search-engine demo-seed`. Open the browser Documents section and observe the same documents.
+3. Search all documents for `python testing` in AND mode. Open a result and navigate highlighted matches. Repeat in OR and phrase mode.
+4. Edit a local document in the browser and repeat the CLI search. Atomic text/postings/activity replacement is explained in the architecture documentation.
+5. Upload TXT, a text PDF, and DOCX. Invalid file types produce structured errors; OCR is not supported.
+6. Create a web resource and request refresh. Inspect Operations while the persistent worker runs.
 7. Assign a web resource to a collection; removing an inherited page creates an exclusion specific to that collection.
-8. Queue an index rebuild. Inspect the operation result. Restart and show persistent documents/history. Demonstrate cancelled/interrupted transitions with automated tests.
-9. Run `pytest`, Ruff, mypy and strict MkDocs. Show the independent full-scan property test, rollback test and cancellation regression.
-10. Explain scope statistics and the positional index using source reference and database schema. The README and development status record current limitations.
+8. Queue an index rebuild. Inspect the operation result. Restart the server and confirm documents and history persist. Cancellation and interrupted transitions are verified by automated tests.
+9. Run `pytest`, Ruff, mypy and strict MkDocs. The automated test suite includes an independent full-scan property test, a rollback test, and a cancellation regression test.
+10. Scope statistics and the positional index are described in the source reference and database schema pages.
 
-Real provider smoke is explicit and paid: `uv run --no-editable python scripts/routerai_smoke.py`. It uses synthetic text. Never show `.env`, runtime histories or private documents in a public presentation.
+The real provider smoke test is explicit and paid: `uv run --no-editable python scripts/routerai_smoke.py`. It uses synthetic text. Never include `.env` contents, runtime histories or private documents in public output.

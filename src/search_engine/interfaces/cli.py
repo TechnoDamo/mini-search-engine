@@ -67,6 +67,27 @@ def display(value, as_json: bool):
             typer.echo(f"{key}: {item}")
 
 
+@app.command("configure-ai")
+def configure_ai():
+    """Prompt for a RouterAI key and store it in the local, Git-ignored .env file."""
+    token = typer.prompt("RouterAI API key", hide_input=True).strip()
+    if not token:
+        typer.echo("A RouterAI API key is required; ordinary search remains available.", err=True)
+        raise typer.Exit(1)
+    path = Path(".env")
+    lines = path.read_text().splitlines() if path.exists() else []
+    setting = f"ROUTERAI_API_KEY={token}"
+    for index, line in enumerate(lines):
+        if line.startswith("ROUTERAI_API_KEY="):
+            lines[index] = setting
+            break
+    else:
+        lines.append(setting)
+    path.write_text("\n".join(lines) + "\n")
+    path.chmod(0o600)
+    typer.echo("RouterAI key saved to .env. Restart the server to apply it.")
+
+
 @app.command()
 def serve(host: str | None = None, port: int | None = None):
     """Start the localhost application and browser interface."""

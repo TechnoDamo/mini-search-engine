@@ -2,6 +2,7 @@
 
 import ast
 import html
+import subprocess
 from pathlib import Path
 
 from diagram_style import themed_svg
@@ -39,7 +40,101 @@ def cards(filename, title, items, edges=()):
     (OUT / filename).write_text(themed_svg("\n".join(parts)))
 
 
+def architecture():
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="810" viewBox="0 0 1400 810"><title>Layered application architecture</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="40" y="45" font-size="26" font-weight="600">Modular monolith and dependency direction</text>'
+    ]
+    boxes = [
+        (
+            100,
+            90,
+            270,
+            100,
+            "Browser",
+            ["Vanilla HTML / CSS / JavaScript", "Shared document viewer"],
+        ),
+        (1030, 90, 270, 100, "Typer CLI", ["HTTP client", "Same public REST API"]),
+        (565, 230, 270, 100, "FastAPI", ["Pydantic contracts", "Composition root"]),
+        (
+            565,
+            370,
+            270,
+            100,
+            "Application services",
+            ["Search / documents / collections", "Operations / answers"],
+        ),
+        (
+            70,
+            540,
+            320,
+            130,
+            "Domain algorithms",
+            [
+                "Unicode positional tokens",
+                "Boolean and phrase retrieval",
+                "BM25 and original-text spans",
+            ],
+        ),
+        (
+            540,
+            540,
+            320,
+            130,
+            "Core-owned Protocols",
+            ["Stores and Unit of Work", "Fetcher and LLMProvider", "No infrastructure imports"],
+        ),
+        (
+            1010,
+            540,
+            320,
+            130,
+            "Infrastructure adapters",
+            ["SQLite repositories / crawler", "HTTPX / RouterAI", "Persistent FIFO worker"],
+        ),
+    ]
+    palette = {
+        "Browser": "#eee5ff",
+        "Typer CLI": "#eee5ff",
+        "FastAPI": "#e1edff",
+        "Application services": "#e0f3e9",
+        "Domain algorithms": "#fff0d4",
+        "Core-owned Protocols": "#eee5ff",
+        "Infrastructure adapters": "#ffe4ea",
+    }
+    for x, y, width, height, title, lines in boxes:
+        parts.append(
+            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="16" fill="{palette[title]}" stroke="#8ca1b9"/><text x="{x + 20}" y="{y + 32}" font-size="20" font-weight="600">{html.escape(title)}</text>'
+        )
+        for index, line in enumerate(lines):
+            parts.append(
+                f'<text x="{x + 20}" y="{y + 60 + index * 22}" font-size="14">{html.escape(line)}</text>'
+            )
+    arrows = [
+        "M235,190 L610,230",
+        "M1165,190 L790,230",
+        "M700,330 L700,365",
+        "M630,470 L290,535",
+        "M700,470 L700,535",
+        "M1080,670 L900,670",
+    ]
+    for path in arrows:
+        parts.append(
+            f'<path d="{path}" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>'
+        )
+    parts.extend(
+        [
+            '<text x="420" y="515" font-size="14">uses</text><text x="715" y="510" font-size="14">depends on contracts</text><text x="930" y="650" font-size="14">implements</text>',
+            '<path d="M1170,670 L1170,705" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>',
+            '<rect x="950" y="710" width="440" height="42" rx="8" fill="#e0f3e9" stroke="#8ca1b9"/><text x="970" y="737" font-size="15">SQLite WAL: text, postings, membership and activity</text>',
+            '<text x="40" y="790" font-size="12">Interfaces → application → domain; adapters implement application-owned contracts.</text>',
+        ]
+    )
+    parts.append("</g></svg>")
+    (OUT / "architecture.svg").write_text(themed_svg("\n".join(parts)))
+
+
 def main():
+    architecture()
     model = ast.parse((ROOT / "src/search_engine/domain/models.py").read_text())
     classes = []
     for node in model.body:
@@ -228,11 +323,17 @@ def main():
             ),
         ],
     )
-    paths = []
-    for base in ["src", "tests", "scripts", "demo", "benchmarks", ".github"]:
-        for file in sorted((ROOT / base).rglob("*")):
-            if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
-                paths.append(file.relative_to(ROOT))
+    bases = ["src", "tests", "scripts", "demo", "benchmarks", ".github"]
+    tracked = subprocess.run(
+        ["git", "ls-files", "--", *bases],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    paths = [
+        ROOT / file for file in tracked if "__pycache__" not in file and not file.endswith(".pyc")
+    ]
     lines = []
     seen = set()
     for path in paths:
