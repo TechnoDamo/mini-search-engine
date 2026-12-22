@@ -1,95 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1744" viewBox="0 0 1100 1744"><style>svg{max-width:100%;height:auto}rect[rx]{filter:drop-shadow(0 3px 5px rgba(23,32,51,.10))}text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style><title>Nested repository tree</title><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="monospace" font-size="12" fill="#172033"><text x="20" y="30" font-size="20">Repository: packages, subfolders and leaf filenames</text>
-<text x="20" y="65">//</text>
-<text x="48" y="83">Users/</text>
-<text x="76" y="101">damir/</text>
-<text x="104" y="119">Documents/</text>
-<text x="132" y="137">ChatGPT/</text>
-<text x="160" y="155">Python &amp; Software Development/</text>
-<text x="188" y="173">mini-search-engine/</text>
-<text x="216" y="191">.github/</text>
-<text x="244" y="209">workflows/</text>
-<text x="272" y="227">checks.yml</text>
-<text x="216" y="245">benchmarks/</text>
-<text x="244" y="263">README.md</text>
-<text x="244" y="281">profile_search.py</text>
-<text x="244" y="299">results.txt</text>
-<text x="216" y="317">demo/</text>
-<text x="244" y="335">python.txt</text>
-<text x="244" y="353">testing.txt</text>
-<text x="216" y="371">scripts/</text>
-<text x="244" y="389">diagram_style.py</text>
-<text x="244" y="407">generate_design_diagrams.py</text>
-<text x="244" y="425">generate_diagrams.py</text>
-<text x="244" y="443">generate_workflow_diagrams.py</text>
-<text x="244" y="461">routerai_smoke.py</text>
-<text x="216" y="479">src/</text>
-<text x="244" y="497">search_engine/</text>
-<text x="272" y="515">__init__.py</text>
-<text x="272" y="533">application/</text>
-<text x="300" y="551">__init__.py</text>
-<text x="300" y="569">activity.py</text>
-<text x="300" y="587">answers.py</text>
-<text x="300" y="605">contracts.py</text>
-<text x="300" y="623">operations.py</text>
-<text x="300" y="641">services.py</text>
-<text x="300" y="659">web.py</text>
-<text x="300" y="677">worker.py</text>
-<text x="272" y="695">bootstrap.py</text>
-<text x="272" y="713">config.py</text>
-<text x="272" y="731">domain/</text>
-<text x="300" y="749">__init__.py</text>
-<text x="300" y="767">messages.py</text>
-<text x="300" y="785">models.py</text>
-<text x="300" y="803">text.py</text>
-<text x="272" y="821">infrastructure/</text>
-<text x="300" y="839">__init__.py</text>
-<text x="300" y="857">crawler.py</text>
-<text x="300" y="875">database.py</text>
-<text x="300" y="893">extractors.py</text>
-<text x="300" y="911">llm.py</text>
-<text x="300" y="929">migrations/</text>
-<text x="328" y="947">001_initial.sql</text>
-<text x="328" y="965">002_invariants.sql</text>
-<text x="300" y="983">operation_store.py</text>
-<text x="300" y="1001">prompts/</text>
-<text x="328" y="1019">search_answer.txt</text>
-<text x="300" y="1037">repositories.py</text>
-<text x="300" y="1055">stores.py</text>
-<text x="300" y="1073">web_store.py</text>
-<text x="272" y="1091">interfaces/</text>
-<text x="300" y="1109">__init__.py</text>
-<text x="300" y="1127">api.py</text>
-<text x="300" y="1145">cli.py</text>
-<text x="300" y="1163">static/</text>
-<text x="328" y="1181">app.js</text>
-<text x="328" y="1199">icons/</text>
-<text x="356" y="1217">LICENSE</text>
-<text x="356" y="1235">files.svg</text>
-<text x="356" y="1253">folder.svg</text>
-<text x="356" y="1271">globe.svg</text>
-<text x="356" y="1289">history.svg</text>
-<text x="356" y="1307">search.svg</text>
-<text x="356" y="1325">settings.svg</text>
-<text x="328" y="1343">index.html</text>
-<text x="328" y="1361">style.css</text>
-<text x="216" y="1379">tests/</text>
-<text x="244" y="1397">conftest.py</text>
-<text x="244" y="1415">e2e/</text>
-<text x="272" y="1433">test_api.py</text>
-<text x="272" y="1451">test_browser.py</text>
-<text x="272" y="1469">test_cli.py</text>
-<text x="244" y="1487">integration/</text>
-<text x="272" y="1505">test_core.py</text>
-<text x="272" y="1523">test_crawler_worker.py</text>
-<text x="272" y="1541">test_formats.py</text>
-<text x="272" y="1559">test_operations.py</text>
-<text x="272" y="1577">test_schema_invariants.py</text>
-<text x="244" y="1595">unit/</text>
-<text x="272" y="1613">test_answers.py</text>
-<text x="272" y="1631">test_config.py</text>
-<text x="272" y="1649">test_crawler_safety.py</text>
-<text x="272" y="1667">test_identity.py</text>
-<text x="272" y="1685">test_offline.py</text>
-<text x="272" y="1703">test_snippet_oracle.py</text>
-<text x="272" y="1721">test_text.py</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1962" viewBox="0 0 1100 1962"><style>svg{max-width:100%;height:auto}rect[rx]{filter:drop-shadow(0 3px 5px rgba(23,32,51,.10))}text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style><title>Nested repository tree</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="20" y="30" font-size="22" font-weight="600">Repository: packages, subfolders and leaf filenames</text>
+<rect x="16" y="52" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="65" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">.github/</text>
+<rect x="48" y="72" width="8" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="85" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">workflows/</text>
+<rect x="80" y="92" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="105" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">checks.yml</text>
+<rect x="16" y="112" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="125" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">benchmarks/</text>
+<rect x="48" y="132" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="145" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">README.md</text>
+<rect x="48" y="152" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="165" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">profile_search.py</text>
+<rect x="48" y="172" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="185" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">results.txt</text>
+<rect x="16" y="192" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="205" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">demo/</text>
+<rect x="48" y="212" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="225" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">python.txt</text>
+<rect x="48" y="232" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="245" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">testing.txt</text>
+<rect x="16" y="252" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="265" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">scripts/</text>
+<rect x="48" y="272" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="285" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">diagram_style.py</text>
+<rect x="48" y="292" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="305" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">generate_design_diagrams.py</text>
+<rect x="48" y="312" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="325" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">generate_diagrams.py</text>
+<rect x="48" y="332" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="345" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">generate_workflow_diagrams.py</text>
+<rect x="48" y="352" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="365" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">routerai_smoke.py</text>
+<rect x="16" y="372" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="385" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">src/</text>
+<rect x="48" y="392" width="8" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="405" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">search_engine/</text>
+<rect x="80" y="412" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="425" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">__init__.py</text>
+<rect x="80" y="432" width="8" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="445" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">application/</text>
+<rect x="112" y="452" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="465" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">__init__.py</text>
+<rect x="112" y="472" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="485" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">activity.py</text>
+<rect x="112" y="492" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="505" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">answers.py</text>
+<rect x="112" y="512" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="525" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">contracts.py</text>
+<rect x="112" y="532" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="545" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">operations.py</text>
+<rect x="112" y="552" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="565" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">services.py</text>
+<rect x="112" y="572" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="585" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">web.py</text>
+<rect x="112" y="592" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="605" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">worker.py</text>
+<rect x="80" y="612" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="625" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">bootstrap.py</text>
+<rect x="80" y="632" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="645" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">config.py</text>
+<rect x="80" y="652" width="8" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="665" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">domain/</text>
+<rect x="112" y="672" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="685" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">__init__.py</text>
+<rect x="112" y="692" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="705" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">messages.py</text>
+<rect x="112" y="712" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="725" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">models.py</text>
+<rect x="112" y="732" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="745" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">text.py</text>
+<rect x="80" y="752" width="8" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="765" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">infrastructure/</text>
+<rect x="112" y="772" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="785" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">__init__.py</text>
+<rect x="112" y="792" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="805" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">crawler.py</text>
+<rect x="112" y="812" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="825" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">database.py</text>
+<rect x="112" y="832" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="845" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">extractors.py</text>
+<rect x="112" y="852" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="865" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">llm.py</text>
+<rect x="112" y="872" width="8" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="885" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">migrations/</text>
+<rect x="144" y="892" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="905" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">001_initial.sql</text>
+<rect x="144" y="912" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="925" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">002_invariants.sql</text>
+<rect x="112" y="932" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="945" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">operation_store.py</text>
+<rect x="112" y="952" width="8" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="965" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">prompts/</text>
+<rect x="144" y="972" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="985" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">search_answer.txt</text>
+<rect x="112" y="992" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1005" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">repositories.py</text>
+<rect x="112" y="1012" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1025" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">stores.py</text>
+<rect x="112" y="1032" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1045" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">web_store.py</text>
+<rect x="80" y="1052" width="8" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1065" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">interfaces/</text>
+<rect x="112" y="1072" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1085" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">__init__.py</text>
+<rect x="112" y="1092" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1105" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">api.py</text>
+<rect x="112" y="1112" width="18" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1125" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">cli.py</text>
+<rect x="112" y="1132" width="8" height="16" rx="4" fill="#eee5ff"/>
+<text x="134" y="1145" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">static/</text>
+<rect x="144" y="1152" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="1165" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">app.js</text>
+<rect x="144" y="1172" width="8" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="1185" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">icons/</text>
+<rect x="176" y="1192" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1205" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">LICENSE</text>
+<rect x="176" y="1212" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1225" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">files.svg</text>
+<rect x="176" y="1232" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1245" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">folder.svg</text>
+<rect x="176" y="1252" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1265" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">globe.svg</text>
+<rect x="176" y="1272" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1285" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">history.svg</text>
+<rect x="176" y="1292" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1305" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">search.svg</text>
+<rect x="176" y="1312" width="18" height="16" rx="4" fill="#e6edf2"/>
+<text x="198" y="1325" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">settings.svg</text>
+<rect x="144" y="1332" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="1345" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">index.html</text>
+<rect x="144" y="1352" width="18" height="16" rx="4" fill="#ffe4ea"/>
+<text x="166" y="1365" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">style.css</text>
+<rect x="16" y="1372" width="8" height="16" rx="4" fill="#e1edff"/>
+<text x="38" y="1385" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">tests/</text>
+<rect x="48" y="1392" width="18" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="1405" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">conftest.py</text>
+<rect x="48" y="1412" width="8" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="1425" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">e2e/</text>
+<rect x="80" y="1432" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1445" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_api.py</text>
+<rect x="80" y="1452" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1465" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_browser.py</text>
+<rect x="80" y="1472" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1485" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_cli.py</text>
+<rect x="48" y="1492" width="8" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="1505" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">integration/</text>
+<rect x="80" y="1512" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1525" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_core.py</text>
+<rect x="80" y="1532" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1545" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_crawler_worker.py</text>
+<rect x="80" y="1552" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1565" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_formats.py</text>
+<rect x="80" y="1572" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1585" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_operations.py</text>
+<rect x="80" y="1592" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1605" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_schema_invariants.py</text>
+<rect x="48" y="1612" width="8" height="16" rx="4" fill="#e0f3e9"/>
+<text x="70" y="1625" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">unit/</text>
+<rect x="80" y="1632" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1645" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_answers.py</text>
+<rect x="80" y="1652" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1665" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_config.py</text>
+<rect x="80" y="1672" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1685" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_crawler_safety.py</text>
+<rect x="80" y="1692" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1705" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_identity.py</text>
+<rect x="80" y="1712" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1725" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_offline.py</text>
+<rect x="80" y="1732" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1745" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_snippet_oracle.py</text>
+<rect x="80" y="1752" width="18" height="16" rx="4" fill="#fff0d4"/>
+<text x="102" y="1765" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">test_text.py</text>
 </g></svg>
