@@ -1,10 +1,13 @@
 # Requirement traceability
 
-Implementation and verification evidence are pending. Do not treat source retrieval or directory creation as feature completion.
-
-| Area | Authority | Implementation | Verification |
+| Area | Implementation | Verification | Status |
 | --- | --- | --- | --- |
-| Core search and interfaces | Final baseline sections 1, 6, 7 | Pending | Pending |
-| Architecture and persistence | Final baseline sections 2–5 | Pending | Pending |
-| Engineering and testing | Final baseline section 8 | Pending | Pending |
-| Documentation and handoff | Final baseline sections 9–10 | Pending | Pending |
+| Local document add/edit/delete | `application/services.py`, `infrastructure/repositories.py` | `test_core.py`, `test_api.py` | Implemented |
+| Persistent custom inverted index | `infrastructure/migrations/001_initial.sql`, `repositories.py` | restart and rebuild integration tests | Implemented |
+| OR/AND/phrase and stable ranking | `domain/text.py`, `SearchService` | full-scan property test, phrase tests | Implemented |
+| Scope-specific BM25 and snippets | `SearchService`, `domain/text.py` | partial tests | Needs more coverage |
+| Collection memberships | `CollectionService` | scope/deletion integration test | Partial |
+| TXT/PDF/DOCX extraction | `infrastructure/extractors.py` | TXT API upload test | Needs PDF/DOCX tests |
+| Browser, CLI, Swagger | `interfaces/` | HTTP test and CLI help | Partial |
+| Web crawl, live search, jobs, LLM | Pending | Pending | Pending |
+| CI, profiling, diagrams, PR/tag | Pending | Pending | Pending |

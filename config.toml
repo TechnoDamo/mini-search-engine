@@ -1,0 +1,20 @@
+database = "data/search.sqlite3"
+[ranking]
+k1 = 1.2
+b = 0.75
+snippet_chars = 250
+[llm]
+enabled = true
+provider = "routerai"
+interface = "openai"
+api_key_env = "ROUTERAI_API_KEY"
+base_url = ""
+model = ""
+timeout = 30
+top_k = 10
+max_context_tokens = 12000
+min_bm25_score = 0
+system_prompt_path = ""
+[llm.parameters]
+temperature = 0.2
+max_tokens = 1024

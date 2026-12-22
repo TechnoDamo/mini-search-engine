@@ -1,0 +1,20 @@
+site_name: Mini Search Engine
+site_description: Local-first positional search
+exclude_docs: |
+  development/sources/
+  development/implementation-assignment.md
+nav:
+  - Home: index.md
+  - Architecture: architecture/index.md
+  - Algorithms: algorithms/index.md
+  - Development: development/status.md
+theme:
+  name: material
+plugins:
+  - search
+  - mkdocstrings
+markdown_extensions:
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
