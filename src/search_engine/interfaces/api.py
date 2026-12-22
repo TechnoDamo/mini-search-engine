@@ -5,10 +5,12 @@ from threading import Lock
 
 import anyio
 from fastapi import FastAPI, File, Query, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from search_engine.application.answers import AnswerGenerationService
 from search_engine.application.services import (
     CollectionService,
     DocumentService,
@@ -18,6 +20,7 @@ from search_engine.application.services import (
 from search_engine.config import Settings, load_settings
 from search_engine.domain.models import AppError, SearchMode, SearchQuery
 from search_engine.infrastructure.database import Database, SQLiteUnitOfWork
+from search_engine.infrastructure.llm import OpenAICompatibleProvider
 
 
 class DocumentInput(BaseModel):
@@ -37,7 +40,7 @@ class SearchInput(BaseModel):
     collections: list[int] = Field(default_factory=list)
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
-    generate_answer: bool = False
+    generate_answer: bool = True
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -48,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     collections = CollectionService(database)
     search = SearchService(database, settings)
     index = IndexService(database, lock)
+    answers = AnswerGenerationService(settings.llm, OpenAICompatibleProvider(settings.llm))
     app = FastAPI(title="Mini Search Engine", version="0.1.0")
 
     @app.exception_handler(AppError)
@@ -56,6 +60,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         return JSONResponse(
             status_code=exc.status, content={"error_code": exc.code, "message": exc.message}
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_, exc):
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error_code": "validation_error",
+                "message": "Invalid request",
+                "details": [{"field": list(e["loc"]), "message": e["msg"]} for e in exc.errors()],
+            },
         )
 
     @app.get("/api/v1/health")
@@ -98,14 +115,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         documents.delete(document_id)
 
     @app.post("/api/v1/search")
-    def search_documents(value: SearchInput):
-        result = search.search(
-            SearchQuery(value.query, value.mode, value.source, tuple(value.collections)),
-            value.limit,
-            value.offset,
+    async def search_documents(value: SearchInput):
+        result = await anyio.to_thread.run_sync(
+            lambda: search.search(
+                SearchQuery(value.query, value.mode, value.source, tuple(value.collections)),
+                value.limit,
+                value.offset,
+            )
         )
-        result.pop("_context")
-        result["answer"] = {"status": "skipped" if value.generate_answer else "disabled"}
+        context = result.pop("_context")
+        result["answer"] = await answers.generate(value.query, context, value.generate_answer)
         return result
 
     @app.get("/api/v1/collections")

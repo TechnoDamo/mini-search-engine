@@ -11,3 +11,7 @@
 | Browser, CLI, Swagger | `interfaces/` | HTTP test and CLI help | Partial |
 | Web crawl, live search, jobs, LLM | Pending | Pending | Pending |
 | CI, profiling, diagrams, PR/tag | Pending | Pending | Pending |
+
+| Optional answer adapter | `infrastructure/llm.py`, `application/answers.py` | `test_answers.py`: controlled HTTP, failure, citations, off | Implemented; real smoke pending |
+| Persistent operation transitions | `application/operations.py` | `test_operations.py`: FIFO, cancel, restart | Partial; worker pending |
+| Unicode browser spans | `interfaces/static/app.js` | code-point conversion reviewed | Browser E2E pending |

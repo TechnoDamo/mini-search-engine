@@ -111,6 +111,7 @@ collection_option = typer.Option([], "--collection")
 @app.command()
 def search(
     query: str,
+    ai: bool = typer.Option(True, "--ai/--no-ai"),
     mode: str = "or",
     source: str = "all",
     collection_id: list[int] = collection_option,
@@ -120,7 +121,13 @@ def search(
         request(
             "POST",
             "/search",
-            json={"query": query, "mode": mode, "source": source, "collections": collection_id},
+            json={
+                "query": query,
+                "mode": mode,
+                "source": source,
+                "collections": collection_id,
+                "generate_answer": ai,
+            },
         ),
         as_json,
     )
@@ -156,3 +163,30 @@ def index_build():
 @activity.command("list")
 def activity_list():
     display(request("GET", "/activities"), True)
+
+
+@app.command("demo-seed")
+def demo_seed():
+    """Create independent demonstration documents and a uniquely named collection."""
+    from datetime import UTC, datetime
+
+    result = request(
+        "POST",
+        "/collections",
+        json={"name": "Demo " + datetime.now(UTC).isoformat(), "type": "local"},
+    )
+    collection_id = result["id"]
+    examples = [
+        (
+            "Python",
+            "Python supports modules, dataclasses and protocols. Testing protects invariants.",
+        ),
+        (
+            "Testing",
+            "Python testing includes unit, integration and end-to-end tests. A positional inverted index supports phrase search.",
+        ),
+    ]
+    for title, text in examples:
+        document = request("POST", "/documents", json={"title": title, "text": text})
+        request("PUT", f"/collections/{collection_id}/documents/{document['id']}")
+    display(result, True)

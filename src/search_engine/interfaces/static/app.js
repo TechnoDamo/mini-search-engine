@@ -7,14 +7,15 @@ async function api(path, options={}) {
 }
 function showError(error) { $('message').textContent = error.message; }
 function highlighted(container, text, spans) {
+  const characters = Array.from(text);
   let position = 0;
   for (const span of spans) {
     if (span.start < position) continue;
-    container.append(document.createTextNode(text.slice(position, span.start)));
-    const mark = document.createElement('mark'); mark.textContent = text.slice(span.start, span.end); container.append(mark);
+    container.append(document.createTextNode(characters.slice(position, span.start).join('')));
+    const mark = document.createElement('mark'); mark.textContent = characters.slice(span.start, span.end).join(''); container.append(mark);
     position = span.end;
   }
-  container.append(document.createTextNode(text.slice(position)));
+  container.append(document.createTextNode(characters.slice(position).join('')));
 }
 async function refreshDocuments() {
   const data = await api('/documents'); $('document-list').replaceChildren();
@@ -35,13 +36,14 @@ async function openDocument(id) {
 }
 $('viewer-close').onclick = () => $('viewer').hidden = true;
 $('search-form').onsubmit = async event => { event.preventDefault(); lastQuery = $('query').value;
-  try { const data = await api('/search', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:lastQuery,mode:$('mode').value})});
+  try { const data = await api('/search', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:lastQuery,mode:$('mode').value,generate_answer:$('generate-answer').checked})});
     $('results').replaceChildren(); for (const item of data.items) {
       const row = document.createElement('article'); const link = document.createElement('a');
       link.href = '#viewer'; link.textContent = `${item.title} · ${item.score.toFixed(3)}`;
       link.onclick = event => {event.preventDefault();openDocument(item.document_id);};
       const excerpt = document.createElement('p'); highlighted(excerpt,item.snippet,item.highlights);
       row.append(link,excerpt); $('results').append(row); }
+    $('answer').replaceChildren(); if ($('generate-answer').checked) { const answer=data.answer; const paragraph=document.createElement('p'); paragraph.textContent=answer.text || answer.error || answer.status; $('answer').append(paragraph); for(const id of answer.sources || []) { const link=document.createElement('a'); link.textContent=`Document ${id} `; link.href='#viewer'; link.onclick=event=>{event.preventDefault();openDocument(id);}; $('answer').append(link); } }
     if (!data.total) $('results').textContent = 'No matches'; } catch(e) {showError(e);} };
 $('add-form').onsubmit = async event => {event.preventDefault();try {await api('/documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value,text:$('text').value})}); $('add-form').reset(); await refreshDocuments();} catch(e){showError(e);}};
 $('upload-form').onsubmit = async event => {event.preventDefault();try {const form = new FormData();form.append('file',$('file').files[0]);await api('/documents/upload',{method:'POST',body:form});$('upload-form').reset();await refreshDocuments();}catch(e){showError(e);}};
