@@ -17,6 +17,11 @@ The FINAL BASELINE v1.0 implementation is complete locally: managed TXT/PDF/DOCX
 
 The detailed requirement mapping is in `traceability.md`; review limits and provider evidence are in `routerai.md`.
 
-## Release steps still pending
+## Release evidence
 
-GitHub-hosted cross-platform/browser CI, the documented pull-request self-review, final tag, and static Pages publication have not yet been verified. No final release is declared by this status file.
+- Pull request [#1](https://github.com/TechnoDamo/mini-search-engine/pull/1) was merged with a documented self-review.
+- Hosted Ubuntu, Windows and Chromium checks passed. Hosted macOS remained queued; the maintainer directed release using the successful local macOS Python 3.14.7 checks above instead of waiting for that runner.
+- Release tag: [`v1.0.0`](https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0).
+- Static documentation is published from `gh-pages` at [technodamo.github.io/mini-search-engine](https://technodamo.github.io/mini-search-engine/).
+
+The only incomplete hosted check is the queued macOS job; its equivalent local macOS verification passed.
