@@ -1,4 +1,10 @@
-"""Identity-bearing entities and immutable search values."""
+"""Identity-bearing entities and immutable search values.
+
+This module defines all domain entity types (Document, Collection, WebResource,
+Operation, ActivityEvent), immutable value objects (TextSpan, TokenOccurrence,
+SearchQuery, SearchResult), and enumerated type constraints. Every entity
+carries a frozen integer identity enforced by the Entity base class.
+"""
 
 from dataclasses import dataclass
 from enum import StrEnum

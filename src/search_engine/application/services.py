@@ -1,4 +1,10 @@
-"""Core use cases depend on repository contracts and domain algorithms."""
+"""Core use cases depend on repository contracts and domain algorithms.
+
+Contains DocumentService (atomic add/edit/delete with mutation-lock protection),
+CollectionService (local and web membership management), SearchService
+(consistent-read search with BM25 ranking and snippet extraction), and
+IndexService (full positional-index rebuild outside the read path).
+"""
 
 from builtins import list as builtin_list
 from dataclasses import asdict

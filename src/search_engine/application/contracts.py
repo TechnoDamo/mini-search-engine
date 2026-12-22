@@ -1,4 +1,9 @@
-"""Small core-owned dependency contracts."""
+"""Small core-owned dependency contracts.
+
+Defines Protocol classes that the application layer owns and that infrastructure
+adapters (SQLite stores, HTTPX-based fetcher, RouterAI provider) must implement.
+This keeps domain and application code free of infrastructure imports.
+"""
 
 from builtins import list as builtin_list
 from typing import Any, Protocol

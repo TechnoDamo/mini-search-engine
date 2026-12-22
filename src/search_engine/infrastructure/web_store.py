@@ -1,4 +1,10 @@
-"""Web hierarchy and transactional publication of staged website snapshots."""
+"""Web hierarchy and transactional publication of staged website snapshots.
+
+SQLiteWebResourceStore creates web resource entries with parent-child
+relationships (website → section → page), manages explicit and exclusion-based
+collection membership, and atomically publishes crawled pages into documents
+and postings within the caller's operation transaction.
+"""
 
 from dataclasses import asdict
 from urllib.parse import urlsplit, urlunsplit

@@ -1,4 +1,11 @@
-"""SQLite adapters for core document, collection and snapshot use cases."""
+"""SQLite adapters for core document, collection and snapshot use cases.
+
+Contains store classes that implement the application-owned Protocol contracts:
+SQLiteDocumentStore (atomic CRUD with activity recording), SQLiteCollectionStore
+(explicit local and dynamic web membership), SQLiteSearchStore (consistent-read
+snapshot for searching), SQLiteIndexStore (full rebuild), and SQLiteActivityStore
+(read and clear).
+"""
 
 import json
 from builtins import list as builtin_list

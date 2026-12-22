@@ -1,7 +1,7 @@
 # Usage walkthrough
 
-1. Follow the copy-and-paste setup on the documentation home page. Run `uv run --frozen --no-editable search-engine configure-ai` to enter an optional RouterAI key. Start `uv run --frozen --no-editable search-engine serve` and leave that terminal open.
-2. In another terminal run `uv run --frozen --no-editable search-engine demo-seed`. Open the browser Documents section and observe the same documents.
+1. Follow the copy-and-paste setup on the documentation home page. Run `uv run --frozen --no-editable search-engine configure-ai` to enter an optional LLM provider API key. Start `uv run --frozen --no-editable search-engine serve` and leave that terminal open.
+2. In another terminal run `uv run --frozen --no-editable search-engine demo test-corpus` (or `demo-seed` for minimal data). Open the browser Documents section and observe the same documents.
 3. Search all documents for `python testing` in AND mode. Open a result and navigate highlighted matches. Repeat in OR and phrase mode.
 4. Edit a local document in the browser and repeat the CLI search. Atomic text/postings/activity replacement is explained in the architecture documentation.
 5. Upload TXT, a text PDF, and DOCX. Invalid file types produce structured errors; OCR is not supported.

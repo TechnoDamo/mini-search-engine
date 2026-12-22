@@ -1,4 +1,10 @@
-"""Explicit SQL mapping and reusable repository operations."""
+"""Explicit SQL mapping and reusable repository operations.
+
+Provides helper functions (lookup, activity) and the SQLiteDocumentRepository
+class for atomic document text and posting replacement. effective_documents
+resolves collection membership including inherited web resources minus
+persistent subtree exclusions.
+"""
 
 import json
 import sqlite3

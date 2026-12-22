@@ -1,4 +1,10 @@
-"""Validated configuration: environment overrides dotenv, TOML and defaults."""
+"""Validated configuration: environment overrides dotenv, TOML and defaults.
+
+Settings are loaded from config.toml, .env, and process environment (in order
+of increasing precedence). All validated fields use Pydantic; unknown sections
+or values raise an error at startup. The legacy SEARCH_API_URL environment
+variable is consumed only by the CLI HTTP client.
+"""
 
 import tomllib
 from pathlib import Path

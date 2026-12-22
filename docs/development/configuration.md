@@ -25,7 +25,7 @@ From the repository root, run:
 uv run --frozen --no-editable search-engine configure-ai
 ```
 
-Paste the key at the hidden `RouterAI API key:` prompt. The command creates or replaces only `ROUTERAI_API_KEY` in `.env`, preserves other lines, applies owner-only file permissions, and never echoes the key. Restart the server afterward. Run the same command to replace the key. Do not supply the key as a shell argument because arguments may be retained in shell history or process listings.
+Paste the key at the hidden `LLM Provider API key:` prompt.
 
 AI generation is optional. Ordinary search works without this command; disable generation explicitly with `--no-ai` or the browser checkbox.
 

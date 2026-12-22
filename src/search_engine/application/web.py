@@ -1,4 +1,9 @@
-"""Web resource use cases depend on a repository contract."""
+"""Web resource use cases depend on a repository contract.
+
+WebResourceService delegates hierarchy resolution, membership and staged-data
+publication to the store. Selected resources for refresh are deduplicated by
+the store's `selected` method.
+"""
 
 from search_engine.application.contracts import WebResourceStore
 

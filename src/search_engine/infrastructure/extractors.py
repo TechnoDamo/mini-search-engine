@@ -1,4 +1,9 @@
-"""Extract Unicode text from supported local formats."""
+"""Extract Unicode text from supported local formats (TXT, PDF, DOCX).
+
+The extract function dispatches by file suffix. DOCX uses recursive table-cell
+extraction; PDF uses pypdf (no OCR). Unrecognised or unreadable formats raise
+AppError with a descriptive code.
+"""
 
 from collections.abc import Iterable
 from io import BytesIO

@@ -1,4 +1,10 @@
-"""Local REST API shared by the browser and command line."""
+"""Local REST API shared by the browser and command line.
+
+Exposes FastAPI routes for documents, collections, search, operations, web
+resources, and activity history. Uses lifespan management for the persistent
+worker and process lock. Pydantic models validate input; structured error
+responses are returned for AppError, validation and integrity violations.
+"""
 
 import asyncio
 from contextlib import asynccontextmanager

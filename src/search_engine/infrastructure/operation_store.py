@@ -1,4 +1,10 @@
-"""Persistent operation queue with transactional claims and restart recovery."""
+"""Persistent operation queue with transactional claims and restart recovery.
+
+SQLiteOperationStore serializes queue state transitions within SQLite write
+transactions. Recovery on startup sets running/cancelling operations to
+interrupted. Claim picks the oldest queued row; cancel checks current status
+atomically; complete checks for cancellation before applying the callback.
+"""
 
 import json
 from dataclasses import asdict

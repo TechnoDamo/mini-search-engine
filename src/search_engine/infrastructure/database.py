@@ -1,4 +1,10 @@
-"""SQLite connections, migrations and transaction ownership."""
+"""SQLite connections, migrations and transaction ownership.
+
+Database opens independent WAL connections (never shared between threads).
+SQLiteUnitOfWork provides a context manager that begins a transaction,
+commits on success, rolls back on any exception, and always closes the
+connection.
+"""
 
 import sqlite3
 from contextlib import closing

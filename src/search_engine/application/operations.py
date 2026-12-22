@@ -1,4 +1,9 @@
-"""Persistent maintenance use cases through an injected operation repository."""
+"""Persistent maintenance use cases through an injected operation repository.
+
+OperationService wraps an OperationStore and exposes enqueue, claim, cancel,
+complete and publish_running. Actual queue state transitions (atomic status
+changes, recovery) live in the store; this service adds no additional logic.
+"""
 
 from search_engine.application.contracts import OperationStore
 

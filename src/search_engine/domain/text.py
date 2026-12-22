@@ -1,4 +1,11 @@
-"""Unicode lexical processing, positional matching, ranking and plain-text snippets."""
+"""Unicode lexical processing, positional matching, ranking and plain-text snippets.
+
+Core algorithms:
+- tokenize: split text into normalized tokens with original Unicode code-point spans.
+- phrase_matches: check whether query terms appear consecutively in positional data.
+- bm25: score one query term using standard BM25 with scope statistics.
+- snippet: extract the best text window around query term occurrences.
+"""
 
 import math
 import re

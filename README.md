@@ -19,7 +19,7 @@ uv run --frozen --no-editable search-engine configure-ai
 uv run --frozen --no-editable search-engine serve
 ```
 
-At `RouterAI API key:`, paste your key and press Enter. The key is not echoed or placed in shell history; it is saved only in the local, Git-ignored `.env` file. To use ordinary search without AI, omit `configure-ai` and use `--no-ai` for CLI searches or uncheck AI in the browser.
+At `LLM Provider API key:`, paste your key and press Enter. The key is not echoed or placed in shell history; it is saved only in the local, Git-ignored `.env` file. To use ordinary search without AI, omit `configure-ai` and use `--no-ai` for CLI searches or uncheck AI in the browser.
 
 Leave this terminal running. Open <http://127.0.0.1:8000> for the application and <http://127.0.0.1:8000/docs> for Swagger. Press Ctrl+C to stop the server.
 
@@ -58,7 +58,7 @@ Collection membership references existing documents. Removing a membership diffe
 
 Edit [config.toml](config.toml); see the [configuration reference](docs/development/configuration.md). Environment overrides `.env`, then TOML, then defaults. Examples: `SEARCH_DATABASE`, `SEARCH_SERVER__PORT`, `SEARCH_LLM__TOP_K`. `SEARCH_API_URL` overrides the CLI connection address; keep it aligned with the server port.
 
-Run `uv run --frozen --no-editable search-engine configure-ai` to enter `ROUTERAI_API_KEY` through a hidden prompt. It creates or updates only that setting in the local `.env` file and applies owner-only file permissions. Restart the server afterward. Do not pass the key as a command-line argument. The key is optional. AI answers are enabled by default but can be unchecked in the browser or disabled with `--no-ai`; ordinary indexed search works without the key or provider. Selected document excerpts are transmitted externally only when generation is requested. The configured DeepSeek model uses RouterAI's OpenAI-compatible API, bounded lexical context and validated document IDs. No embeddings are used.
+Run `uv run --frozen --no-editable search-engine configure-ai` to enter an LLM provider API key through a hidden prompt. It creates or updates only `ROUTERAI_API_KEY` in the local `.env` file and applies owner-only file permissions. Restart the server afterward. Do not pass the key as a command-line argument. The key is optional. AI answers are enabled by default but can be unchecked in the browser or disabled with `--no-ai`; ordinary indexed search works without the key or provider. Selected document excerpts are transmitted externally only when generation is requested. The configured DeepSeek model uses RouterAI's OpenAI-compatible API, bounded lexical context and validated document IDs. No embeddings are used.
 
 The explicit paid smoke test uses synthetic text and is excluded from ordinary tests/CI:
 

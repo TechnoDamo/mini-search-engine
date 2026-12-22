@@ -1,4 +1,10 @@
-"""One FIFO maintenance worker; final state and content publish share a transaction."""
+"""One FIFO maintenance worker; final state and content publish share a transaction.
+
+MaintenanceWorker polls the operation queue, dispatches by operation type
+(rebuild, crawl, refresh, live_search), and handles transactional publication
+with cancellation checks. A single failed operation is logged and skipped;
+the worker continues polling.
+"""
 
 import asyncio
 import json

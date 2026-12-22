@@ -1,4 +1,10 @@
-"""OpenAI-compatible adapter with local-only credential loading and safe failures."""
+"""OpenAI-compatible adapter with local-only credential loading and safe failures.
+
+OpenAICompatibleProvider reads ROUTERAI_API_KEY from environment or .env,
+sends bounded lexical context to the configured base URL, and parses the
+OpenAI chat-completions response. Any network, parsing or validation error
+returns a safe "failed" status instead of raising.
+"""
 
 import json
 import os

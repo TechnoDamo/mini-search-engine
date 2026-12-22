@@ -1,4 +1,10 @@
-"""Lexical context selection and citation validation independent of providers."""
+"""Lexical context selection and citation validation independent of providers.
+
+AnswerGenerationService chooses bounded top-K context based on BM25 scores,
+applies the configured provider semaphore, and validates returned citations
+against the set of supplied document IDs. Provider or citation failures never
+break ordinary search results.
+"""
 
 import asyncio
 from typing import Any

@@ -1,4 +1,10 @@
-"""Bounded HTTPS acquisition with pinned public DNS and explicit redirect validation."""
+"""Bounded HTTPS acquisition with pinned public DNS and explicit redirect validation.
+
+SafeWebFetcher resolves DNS to public IPs only, pins connections to the
+resolved address while sending the original Host header, validates redirects
+against the configured scope, enforces robots.txt, and limits page size.
+Crawler orchestrates concurrent bounded traversals outside write transactions.
+"""
 
 import asyncio
 import ipaddress

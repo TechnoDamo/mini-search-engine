@@ -1,4 +1,10 @@
-"""Manual constructor injection for the single local application process."""
+"""Manual constructor injection for the single local application process.
+
+build_services creates one complete dependency graph: adapters (SQLite stores,
+crawler, LLM provider) are injected into application services (documents,
+collections, search, index, operations, web, worker). The returned Services
+dataclass is shared by all HTTP requests.
+"""
 
 import logging
 from dataclasses import dataclass

@@ -1,4 +1,12 @@
-"""HTTP-backed command line for the shared local application."""
+"""HTTP-backed command line for the shared local application.
+
+Provides Typer commands that delegate all operations to the REST API via HTTPX.
+Commands cover documents (add, list, show, edit, replace, delete), collections
+(create, list, add, remove, web-add, web-remove, impact, edit, delete), search
+(ordinary, live), index (rebuild), web resources (add, list, refresh, refresh-all,
+delete), operations (list, show, cancel), activity (list, clear), plus setup,
+configure-ai, uninstall, and demo subcommands.
+"""
 
 import json
 import os
@@ -69,10 +77,12 @@ def display(value, as_json: bool):
 
 @app.command("configure-ai")
 def configure_ai():
-    """Prompt for a RouterAI key and store it in the local, Git-ignored .env file."""
-    token = typer.prompt("RouterAI API key", hide_input=True).strip()
+    """Prompt for an LLM provider key and store it in the local, Git-ignored .env file."""
+    token = typer.prompt("LLM Provider API key", hide_input=True).strip()
     if not token:
-        typer.echo("A RouterAI API key is required; ordinary search remains available.", err=True)
+        typer.echo(
+            "An LLM Provider API key is required; ordinary search remains available.", err=True
+        )
         raise typer.Exit(1)
     path = Path(".env")
     lines = path.read_text().splitlines() if path.exists() else []
@@ -85,7 +95,7 @@ def configure_ai():
         lines.append(setting)
     path.write_text("\n".join(lines) + "\n")
     path.chmod(0o600)
-    typer.echo("RouterAI key saved to .env. Restart the server to apply it.")
+    typer.echo("LLM provider key saved to .env. Restart the server to apply it.")
 
 
 @app.command()
@@ -417,4 +427,108 @@ def document_replace(document_id: int, path: Path):
 demo = typer.Typer(help="Repeatable independent demonstration data")
 app.add_typer(demo, name="demo")
 demo.command("seed")(demo_seed)
+demo.command("rebuild")(index_build)
 index.command("rebuild")(index_build)
+
+
+@app.command("uninstall")
+def uninstall():
+    """Remove database, environment file and cache directories."""
+    import shutil
+
+    from search_engine.config import load_settings
+
+    settings = load_settings()
+    path = settings.database
+    if path.exists():
+        path.unlink()
+        typer.echo(f"Removed database: {path}")
+    lock = str(path) + ".lock"
+    if Path(lock).exists():
+        Path(lock).unlink()
+    migration_lock = str(path) + ".migration.lock"
+    if Path(migration_lock).exists():
+        Path(migration_lock).unlink()
+    env = Path(".env")
+    if env.exists():
+        env.unlink()
+        typer.echo("Removed .env")
+    for cache_dir in [
+        Path("__pycache__"),
+        Path(".pytest_cache"),
+        Path(".mypy_cache"),
+        Path(".ruff_cache"),
+    ]:
+        if cache_dir.exists() and cache_dir.is_dir():
+            shutil.rmtree(cache_dir)
+            typer.echo(f"Removed cache: {cache_dir}")
+    for pattern in ["*.sqlite*", "*.db", "*.db-*"]:
+        for f in Path("data").glob(pattern):
+            f.unlink()
+    typer.echo("Uninstall complete. Run 'setup --seed' to start fresh.")
+
+
+@demo.command("test-corpus")
+def demo_test_corpus():
+    """Create a richer test corpus with local documents, collections and demo websites (HTTPBin)."""
+    import httpx
+
+    server = os.environ.get("SEARCH_API_URL", "http://127.0.0.1:8000").rstrip("/") + "/api/v1"
+
+    from datetime import UTC, datetime
+
+    now = datetime.now(UTC).isoformat()
+    collection = httpx.post(
+        f"{server}/collections",
+        json={"name": "Test Corpus " + now, "type": "mixed"},
+        timeout=10,
+    ).json()
+    collection_id = collection["id"]
+    typer.echo(f"Collection #{collection_id} created")
+
+    titles_texts = [
+        (
+            "Python Overview",
+            "Python is a high-level programming language with dynamic semantics and strong support for modules, dataclasses and protocols.",
+        ),
+        (
+            "Search Indexing",
+            "A positional inverted index maps terms to document occurrences with exact character offsets and consecutive-position matching for phrase search.",
+        ),
+        (
+            "BM25 Ranking",
+            "BM25 ranks documents by term frequency saturation and document length normalization. Scope statistics include all corpus documents.",
+        ),
+        (
+            "Web Crawling",
+            "Website acquisition respects robots.txt, validates public DNS, follows redirects within scope and bounds page size and depth.",
+        ),
+        (
+            "Testing Methodology",
+            "Python testing includes unit tests, integration tests with temporary SQLite databases, Hypothesis property tests and end-to-end CLI/browser checks.",
+        ),
+        (
+            "Collection Membership",
+            "Collections aggregate local documents and web resources. Web membership is recursive with persistent exclusions that prevent inherited pages.",
+        ),
+    ]
+    for title, text in titles_texts:
+        doc = httpx.post(
+            f"{server}/documents", json={"title": title, "text": text}, timeout=10
+        ).json()
+        httpx.put(f"{server}/collections/{collection_id}/documents/{doc['id']}", timeout=10)
+        typer.echo(f"  Added document #{doc['id']}: {title}")
+
+    webpage = httpx.get("https://httpbin.org/html", timeout=10).text
+    httpx.post(
+        f"{server}/documents",
+        json={"title": "HTTPBin HTML Sample", "text": webpage},
+        timeout=10,
+    )
+    typer.echo("  Added HTTPBin HTML sample")
+
+    typer.echo(f"Test corpus ready in collection #{collection_id}. Run:")
+    typer.echo(
+        f"  uv run search-engine search 'python testing' --mode and --collection {collection_id}"
+    )
+    typer.echo("  uv run search-engine search 'positional inverted index' --mode phrase")

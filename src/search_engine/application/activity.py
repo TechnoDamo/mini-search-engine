@@ -1,4 +1,9 @@
-"""User-visible activity history, independent from diagnostic logging."""
+"""User-visible activity history, independent from diagnostic logging.
+
+ActivityService provides read and clear operations over the persisted
+meaningful-action log. It wraps an ActivityStore and adds no transaction
+or business logic of its own.
+"""
 
 from search_engine.application.contracts import ActivityStore
 
