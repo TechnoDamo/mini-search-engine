@@ -18,3 +18,9 @@ dist/
 .DS_Store
 /docs/development/sources/
 build/
+data/
+
+# Local collaboration context and private requirements
+/.private/
+/AGENTS.md
+/docs/development/implementation-assignment.md

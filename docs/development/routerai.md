@@ -19,10 +19,10 @@ Selected `deepseek/deepseek-v4.1-flash-1214` from the live RouterAI `/api/v1/mod
 
 Prices are a current catalogue snapshot; routing, provider availability, reasoning output and exchange rates can change the bill. Qwen3.7 Flash has tiered rates above 32K input. No cached-input discount is assumed. DeepSeek's model page lists 46 providers, GLM 38, Qwen one; these are availability options, not measured uptime. GLM is the comparison candidate; Qwen is the lower-cost candidate. No claim that DeepSeek has the best answer quality until a grounded-answer evaluation is run.
 
-Sources: [DeepSeek](https://routerai.ru/models/deepseek/deepseek-v4.1-flash-1214), [GLM](https://routerai.ru/models/z-ai/glm-5.3-flash), [Qwen](https://routerai.ru/models/qwen/qwen3.7-flash). Live testing remains blocked on a `ROUTERAI_API_KEY` in this project's local environment or `.env`. No key is present at the time of configuration.
+Sources: [DeepSeek](https://routerai.ru/models/deepseek/deepseek-v4.1-flash-1214), [GLM](https://routerai.ru/models/z-ai/glm-5.3-flash), [Qwen](https://routerai.ru/models/qwen/qwen3.7-flash). Live testing remains blocked on a `ROUTERAI_API_KEY` in this project's local environment or `.env`. Credentials are never included in repository configuration.
 
 ## Live smoke evidence
 
-The user supplied and authorized a local training key. It was moved from `.env.example` to ignored `.env`; the tracked example was restored to a blank credential. One real call to `deepseek/deepseek-v4.1-flash-1214` using synthetic document ID 7 returned the correct codename Cedar and launch date 15 January 2027, with validated sources `[7]`, in 1.67 seconds. This confirms one successful end-to-end provider/citation path, not a quality benchmark or reliability guarantee. Billing was not queried, so actual cost is not reported.
+One real call to `deepseek/deepseek-v4.1-flash-1214` using synthetic document ID 7 returned the correct codename Cedar and launch date 15 January 2027, with validated sources `[7]`, in 1.67 seconds. This confirms one successful end-to-end provider/citation path, not a quality benchmark or reliability guarantee. Billing was not queried, so actual cost is not reported.
 
 Repeat explicitly with `PYTHONPATH=src .venv/bin/python scripts/routerai_smoke.py`. This is a paid network test, excluded from pytest and CI.
