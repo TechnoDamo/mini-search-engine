@@ -1,0 +1,3 @@
+Testing a search engine
+A positional inverted index supports exact phrase retrieval.
+Python testing includes unit, integration and end-to-end tests.

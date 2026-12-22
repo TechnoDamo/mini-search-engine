@@ -1,0 +1,3 @@
+Python software development
+Python supports modules, dataclasses, protocols and asynchronous orchestration.
+Testing helps preserve invariants when implementations change.

@@ -1,0 +1,28 @@
+name: Checks
+on: [push, pull_request]
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-editable
+      - run: uv run --frozen --no-editable pytest -q
+      - run: uv run --frozen --no-editable ruff check src tests
+      - run: uv run --frozen --no-editable mypy src --ignore-missing-imports
+      - run: uv run --frozen --no-editable mkdocs build --strict
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-editable
+      - run: uv run --frozen --no-editable playwright install --with-deps chromium
+      - run: uv run --frozen --no-editable pytest -q tests/e2e/test_browser.py
+        env:
+          RUN_BROWSER_TESTS: '1'
