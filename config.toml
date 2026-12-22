@@ -1,10 +1,38 @@
+# Non-secret settings. Restart the server after changes.
+# Precedence: process environment > .env > this file > code defaults.
+# Nested environment example: SEARCH_LLM__TOP_K=5
+# Credential belongs only in .env: ROUTERAI_API_KEY=...
 database = "data/search.sqlite3"
+
+[server]
+# Local application only; one Uvicorn process.
+host = "127.0.0.1"
+port = 8000
+log_level = "info"
+
+[storage]
+# Wait for SQLite write contention; WAL and foreign keys are required invariants.
+busy_timeout_ms = 5000
+
+[documents]
+max_upload_bytes = 20000000
+
+[operations]
+# Capacity enforced by the operation service; worker integration is pending.
+queue_capacity = 50
+
+[cli]
+api_url = "http://127.0.0.1:8000"
+timeout_seconds = 30
+
 [ranking]
 k1 = 1.2
 b = 0.75
 snippet_chars = 250
+
 [llm]
 enabled = true
+max_concurrent_requests = 2
 provider = "routerai"
 interface = "openai"
 api_key_env = "ROUTERAI_API_KEY"
@@ -12,9 +40,12 @@ base_url = "https://routerai.ru/api/v1"
 model = "deepseek/deepseek-v4.1-flash-1214"
 timeout = 30
 top_k = 10
+# Current conservative context budget counts serialized UTF-8 bytes.
 max_context_tokens = 12000
 min_bm25_score = 0
+# Empty selects the packaged default prompt.
 system_prompt_path = ""
+
 [llm.parameters]
 response_format = { type = "json_object" }
 temperature = 0.2

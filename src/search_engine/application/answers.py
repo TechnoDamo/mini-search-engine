@@ -12,7 +12,7 @@ class AnswerGenerationService:
 
     def __init__(self, settings: LLMSettings, provider: LLMProvider):
         self.settings, self.provider = settings, provider
-        self.semaphore = asyncio.Semaphore(2)
+        self.semaphore = asyncio.Semaphore(settings.max_concurrent_requests)
 
     async def generate(self, query: str, ranked: list[dict[str, Any]], requested: bool) -> dict:
         if not requested or not self.settings.enabled:

@@ -7,6 +7,8 @@ from pathlib import Path
 import httpx
 import typer
 
+from search_engine.config import load_settings
+
 app = typer.Typer(help="Local Mini Search Engine")
 document = typer.Typer()
 collection = typer.Typer()
@@ -21,7 +23,11 @@ BASE = os.environ.get("SEARCH_API_URL", "http://127.0.0.1:8000").rstrip("/") + "
 
 def request(method: str, path: str, **kwargs):
     try:
-        response = httpx.request(method, BASE + path, timeout=30, **kwargs)
+        settings = load_settings()
+        base = os.environ.get("SEARCH_API_URL", settings.cli.api_url).rstrip("/") + "/api/v1"
+        response = httpx.request(
+            method, base + path, timeout=settings.cli.timeout_seconds, **kwargs
+        )
         if response.is_error:
             try:
                 detail = response.json()
@@ -43,13 +49,22 @@ def display(value, as_json: bool):
 
 
 @app.command()
-def serve(host: str = "127.0.0.1", port: int = 8000):
+def serve(host: str | None = None, port: int | None = None):
     """Start the localhost application and browser interface."""
+    settings = load_settings()
+    host = host or settings.server.host
+    port = port or settings.server.port
     if host != "127.0.0.1":
         raise typer.BadParameter("Only 127.0.0.1 is supported")
     import uvicorn
 
-    uvicorn.run("search_engine.interfaces.api:app", host=host, port=port, workers=1)
+    uvicorn.run(
+        "search_engine.interfaces.api:app",
+        host=host,
+        port=port,
+        workers=1,
+        log_level=settings.server.log_level,
+    )
 
 
 @app.command()

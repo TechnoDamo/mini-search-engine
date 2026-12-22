@@ -2,25 +2,54 @@
 
 import tomllib
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Ranking(BaseModel):
+class ConfigSection(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class ServerSettings(ConfigSection):
+    host: Literal["127.0.0.1"] = "127.0.0.1"
+    port: int = Field(default=8000, ge=1, le=65535)
+    log_level: Literal["critical", "error", "warning", "info", "debug"] = "info"
+
+
+class StorageSettings(ConfigSection):
+    busy_timeout_ms: int = Field(default=5000, ge=1, le=60000)
+
+
+class DocumentSettings(ConfigSection):
+    max_upload_bytes: int = Field(default=20000000, ge=1, le=100000000)
+
+
+class OperationSettings(ConfigSection):
+    queue_capacity: int = Field(default=50, ge=1)
+
+
+class CLISettings(ConfigSection):
+    api_url: str = "http://127.0.0.1:8000"
+    timeout_seconds: float = Field(default=30, gt=0)
+
+
+class Ranking(ConfigSection):
     model_config = ConfigDict(allow_inf_nan=False)
     k1: float = Field(default=1.2, gt=0)
     b: float = Field(default=0.75, ge=0, le=1)
     snippet_chars: int = Field(default=250, ge=1)
 
 
-class LLMSettings(BaseModel):
+class LLMSettings(ConfigSection):
     enabled: bool = True
-    provider: str = "routerai"
-    interface: str = "openai"
+    max_concurrent_requests: int = Field(default=2, ge=1)
+    provider: Literal["routerai"] = "routerai"
+    interface: Literal["openai"] = "openai"
     base_url: str = ""
     model: str = ""
-    api_key_env: str = "ROUTERAI_API_KEY"
+    api_key_env: Literal["ROUTERAI_API_KEY"] = "ROUTERAI_API_KEY"
     timeout: float = Field(default=30, gt=0)
     parameters: dict[str, object] = Field(default_factory=dict)
     top_k: int = Field(default=10, ge=1)
@@ -34,6 +63,11 @@ class Settings(BaseSettings):
         env_prefix="SEARCH_", env_nested_delimiter="__", env_file=".env", extra="ignore"
     )
     database: Path = Path("data/search.sqlite3")
+    server: ServerSettings = Field(default_factory=ServerSettings)
+    storage: StorageSettings = Field(default_factory=StorageSettings)
+    documents: DocumentSettings = Field(default_factory=DocumentSettings)
+    operations: OperationSettings = Field(default_factory=OperationSettings)
+    cli: CLISettings = Field(default_factory=CLISettings)
     ranking: Ranking = Field(default_factory=Ranking)
     llm: LLMSettings = Field(default_factory=LLMSettings)
 
@@ -47,10 +81,15 @@ def load_settings(path: Path = Path("config.toml")) -> Settings:
     values = tomllib.loads(path.read_text()) if path.exists() else {}
     environment = {**dotenv_values(".env"), **os.environ}
     for key, value in environment.items():
+        if key == "SEARCH_API_URL":
+            continue  # Legacy CLI-only override, consumed by the HTTP client.
         if key.startswith("SEARCH_") and value is not None:
             parts = key[7:].lower().split("__")
             target = values
             for part in parts[:-1]:
                 target = target.setdefault(part, {})
             target[parts[-1]] = value
+    unknown = set(values) - set(Settings.model_fields)
+    if unknown:
+        raise ValueError("Unknown configuration fields: " + ", ".join(sorted(unknown)))
     return Settings(**values)

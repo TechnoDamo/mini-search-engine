@@ -14,7 +14,8 @@ def utcnow() -> str:
 class Database:
     """Create independent WAL connections; never share connections between threads."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, busy_timeout_ms: int = 5000):
+        self.busy_timeout_ms = busy_timeout_ms
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:
@@ -28,10 +29,10 @@ class Database:
                 )
 
     def connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=5)
+        connection = sqlite3.connect(self.path, timeout=self.busy_timeout_ms / 1000)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys=ON")
-        connection.execute("PRAGMA busy_timeout=5000")
+        connection.execute(f"PRAGMA busy_timeout={int(self.busy_timeout_ms)}")
         return connection
 
 

@@ -10,7 +10,8 @@ from search_engine.infrastructure.repositories import activity, lookup
 class OperationService:
     """Serialize queue state transitions with SQLite write transactions."""
 
-    def __init__(self, database: Database):
+    def __init__(self, database: Database, queue_capacity: int = 50):
+        self.queue_capacity = queue_capacity
         self.database = database
 
     def recover(self) -> None:
@@ -34,7 +35,7 @@ class OperationService:
                 c.execute(
                     "SELECT COUNT(*) FROM history_operations WHERE status_id=?", (queued,)
                 ).fetchone()[0]
-                >= 50
+                >= self.queue_capacity
             ):
                 raise AppError("queue_full", "Maintenance queue is full", 409)
             cursor = c.execute(

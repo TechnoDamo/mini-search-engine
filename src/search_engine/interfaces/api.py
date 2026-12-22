@@ -45,7 +45,7 @@ class SearchInput(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    database = Database(settings.database)
+    database = Database(settings.database, settings.storage.busy_timeout_ms)
     lock = Lock()
     documents = DocumentService(database, lock)
     collections = CollectionService(database)
@@ -94,9 +94,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from search_engine.infrastructure.extractors import extract
 
         filename = file.filename or ""
-        content = await file.read(20_000_001)
-        if len(content) > 20_000_000:
-            raise AppError("file_too_large", "Maximum upload size is 20 MB", 413)
+        content = await file.read(settings.documents.max_upload_bytes + 1)
+        if len(content) > settings.documents.max_upload_bytes:
+            raise AppError(
+                "file_too_large",
+                f"Maximum upload size is {settings.documents.max_upload_bytes} bytes",
+                413,
+            )
         text, format = await anyio.to_thread.run_sync(extract, content, filename)
         return await anyio.to_thread.run_sync(
             lambda: documents.save(Path(filename).stem, text, format=format, filename=filename)
