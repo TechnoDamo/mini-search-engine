@@ -1126,7 +1126,7 @@
 <p>From the repository root, run:</p>
 <pre><code class="language-sh">uv run --frozen --no-editable search-engine configure-ai
 </code></pre>
-<p>Paste the key at the hidden <code>RouterAI API key:</code> prompt. The command creates or replaces only <code>ROUTERAI_API_KEY</code> in <code>.env</code>, preserves other lines, applies owner-only file permissions, and never echoes the key. Restart the server afterward. Run the same command to replace the key. Do not supply the key as a shell argument because arguments may be retained in shell history or process listings.</p>
+<p>Paste the key at the hidden <code>LLM Provider API key:</code> prompt.</p>
 <p>AI generation is optional. Ordinary search works without this command; disable generation explicitly with <code>--no-ai</code> or the browser checkbox.</p>
 <p><code>crawler</code> configures concurrency, depth, page/response size, redirect count and request timeout. Robots checking, public-address restriction and redirect scope validation are mandatory invariants. Graceful shutdown cooperatively stops the worker and waits for bounded in-flight acquisition.</p>
 

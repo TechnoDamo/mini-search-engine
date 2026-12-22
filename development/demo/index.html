@@ -1011,8 +1011,8 @@
 
 <h1 id="usage-walkthrough">Usage walkthrough</h1>
 <ol>
-<li>Follow the copy-and-paste setup on the documentation home page. Run <code>uv run --frozen --no-editable search-engine configure-ai</code> to enter an optional RouterAI key. Start <code>uv run --frozen --no-editable search-engine serve</code> and leave that terminal open.</li>
-<li>In another terminal run <code>uv run --frozen --no-editable search-engine demo-seed</code>. Open the browser Documents section and observe the same documents.</li>
+<li>Follow the copy-and-paste setup on the documentation home page. Run <code>uv run --frozen --no-editable search-engine configure-ai</code> to enter an optional LLM provider API key. Start <code>uv run --frozen --no-editable search-engine serve</code> and leave that terminal open.</li>
+<li>In another terminal run <code>uv run --frozen --no-editable search-engine demo test-corpus</code> (or <code>demo-seed</code> for minimal data). Open the browser Documents section and observe the same documents.</li>
 <li>Search all documents for <code>python testing</code> in AND mode. Open a result and navigate highlighted matches. Repeat in OR and phrase mode.</li>
 <li>Edit a local document in the browser and repeat the CLI search. Atomic text/postings/activity replacement is explained in the architecture documentation.</li>
 <li>Upload TXT, a text PDF, and DOCX. Invalid file types produce structured errors; OCR is not supported.</li>
