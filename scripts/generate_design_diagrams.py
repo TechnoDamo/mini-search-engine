@@ -333,40 +333,150 @@ def main():
         capture_output=True,
         text=True,
     ).stdout.splitlines()
-    paths = [Path(file) for file in tracked if "__pycache__" not in file and not file.endswith(".pyc")]
-    lines = []
-    seen = set()
-    for path in paths:
-        for level in range(1, len(path.parts) + 1):
-            prefix = path.parts[:level]
-            if prefix not in seen:
-                seen.add(prefix)
-                lines.append((level - 1, prefix[-1] + ("/" if level < len(path.parts) else "")))
-    height = 70 + len(lines) * 22
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="{height}" viewBox="0 0 1100 {height}"><title>Nested repository tree</title><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="monospace" font-size="12" fill="#172033"><text x="20" y="30" font-size="20">Repository: packages, subfolders and leaf filenames</text>'
+    files = [Path(file) for file in tracked if "__pycache__" not in file]
+    root_files = subprocess.run(
+        [
+            "git",
+            "ls-files",
+            "--",
+            *[
+                p
+                for p in (
+                    "pyproject.toml",
+                    "uv.lock",
+                    "config.toml",
+                    "mkdocs.yml",
+                    "README.md",
+                    ".env.example",
+                    ".gitignore",
+                )
+                if (ROOT / p).exists()
+            ],
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+
+    def tree(paths, root):
+        nodes = []
+        seen = set()
+        for path in paths:
+            relative = path.relative_to(root) if root else path
+            for level in range(1, len(relative.parts) + 1):
+                prefix = relative.parts[:level]
+                if prefix not in seen:
+                    seen.add(prefix)
+                    nodes.append(
+                        (level - 1, prefix[-1] + ("/" if level < len(relative.parts) else ""))
+                    )
+        return nodes
+
+    def card(x, y, width, height, title, subtitle, paths, root, accent, tint):
+        nodes = tree(paths, root)
+        parts = [
+            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="18" fill="#ffffff" stroke="#d8e2ef"/><rect x="{x}" y="{y}" width="8" height="{height}" rx="4" fill="{accent}"/><text x="{x + 30}" y="{y + 38}" font-size="20" font-weight="650" fill="#172033">{escape(title)}</text><text x="{x + 30}" y="{y + 62}" font-size="13" fill="#607089">{escape(subtitle)}</text><line x1="{x + 24}" y1="{y + 80}" x2="{x + width - 24}" y2="{y + 80}" stroke="#e6edf5"/>'
+        ]
+        for index, (depth, name) in enumerate(nodes):
+            is_folder = name.endswith("/")
+            line_y = y + 110 + index * 25
+            dot_x = x + 32 + depth * 22
+            parts.append(
+                f'<rect x="{dot_x}" y="{line_y - 12}" width="{10 if is_folder else 8}" height="{14 if is_folder else 10}" rx="3" fill="{accent if is_folder else tint}"/><text x="{dot_x + 20}" y="{line_y}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="{"600" if is_folder else "400"}" fill="{"#172033" if is_folder else "#42536b"}">{escape(name)}</text>'
+            )
+        return "\n".join(parts)
+
+    src = [p for p in files if str(p).startswith("src/search_engine/")]
+    core = [
+        p for p in src if "/domain/" in str(p) or "/application/" in str(p) or len(p.parts) == 3
     ]
+    infra = [p for p in src if "/infrastructure/" in str(p)]
+    interfaces = [p for p in src if "/interfaces/" in str(p)]
+    tests = [p for p in files if str(p).startswith("tests/")]
+    tooling = [
+        p for p in files if str(p).split("/")[0] in {"scripts", "benchmarks", "demo", ".github"}
+    ] + [Path(p) for p in root_files]
+    row1 = max(
+        len(tree(group, root))
+        for group, root in [
+            (core, Path("src/search_engine")),
+            (infra, Path("src/search_engine")),
+            (interfaces, Path("src/search_engine")),
+        ]
+    )
+    row2 = max(len(tree(tests, Path("tests"))), len(tree(tooling, None)))
+    first_height = 135 + row1 * 25
+    second_height = 135 + row2 * 25
+    height = 130 + first_height + 28 + second_height + 45
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="{height}" viewBox="0 0 1100 {height}"><title>Nested repository tree</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="20" y="30" font-size="22" font-weight="600">Repository: packages, subfolders and leaf filenames</text>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="{height}" viewBox="0 0 1650 {height}"><title>Repository layers, packages and files</title><rect width="100%" height="100%" fill="#f6f9fd"/><text x="50" y="50" font-size="30" font-weight="700" fill="#101c30">Repository structure</text><text x="50" y="78" font-size="15" fill="#607089">Tracked packages, subfolders and source files · generated from git ls-files</text>'
     ]
-    colors = {
-        0: "#e1edff",
-        1: "#e0f3e9",
-        2: "#fff0d4",
-        3: "#eee5ff",
-        4: "#ffe4ea",
-        5: "#e6edf2",
-    }
-    for index, (depth, name) in enumerate(lines):
-        color = colors.get(depth, "#f1f5f9")
-        indent = 20 + depth * 32
-        parts.append(
-            f'<rect x="{indent - 4}" y="{52 + index * 20}" width="{8 if name.endswith("/") else 18}" height="16" rx="4" fill="{color}"/>'
-        )
-        parts.append(
-            f'<text x="{indent + 18}" y="{65 + index * 20}" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">{escape(name)}</text>'
-        )
-    parts.append("</g></svg>")
+    parts.extend(
+        [
+            card(
+                50,
+                110,
+                490,
+                first_height,
+                "src/search_engine/",
+                "domain · application · composition",
+                core,
+                Path("src/search_engine"),
+                "#4f6bed",
+                "#a8b7ff",
+            ),
+            card(
+                570,
+                110,
+                490,
+                first_height,
+                "infrastructure/",
+                "SQLite · HTTPX crawler · LLM adapter",
+                infra,
+                Path("src/search_engine"),
+                "#0f9b8e",
+                "#83dcd3",
+            ),
+            card(
+                1090,
+                110,
+                510,
+                first_height,
+                "interfaces/",
+                "FastAPI · Typer CLI · browser assets",
+                interfaces,
+                Path("src/search_engine"),
+                "#9b5de5",
+                "#d4b3fa",
+            ),
+            card(
+                50,
+                110 + first_height + 28,
+                850,
+                second_height,
+                "tests/",
+                "unit · integration · end-to-end workflows",
+                tests,
+                Path("tests"),
+                "#e8871e",
+                "#f6c58f",
+            ),
+            card(
+                930,
+                110 + first_height + 28,
+                670,
+                second_height,
+                "project root & tooling",
+                "scripts · benchmarks · demo · CI · configuration",
+                tooling,
+                None,
+                "#e0527d",
+                "#f3aac0",
+            ),
+        ]
+    )
+    parts.append("</svg>")
     (OUT / "repository.svg").write_text(themed_svg("\n".join(parts)))
 
 
