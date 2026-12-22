@@ -54,11 +54,36 @@ Documents added through the CLI appear in the browser. Browser edits immediately
 
 Collection membership references existing documents. Removing a membership differs from global deletion. Web membership inherits descendants; exclusions are persistent and specific to a collection. Collection deletion defaults to keeping documents; exclusive/shared global deletion requires explicit controls and confirmation.
 
+## Uninstall
+
+To remove the database, local `.env`, and cache directories:
+
+```sh
+uv run --frozen --no-editable search-engine uninstall
+```
+
+This deletes `data/search.sqlite3`, process lock files, `.env`, and Python bytecode/pytest/mypy/Ruff caches. Run `setup --seed` afterward for a fresh environment.
+
+## Test corpus
+
+With the server running in one terminal, create a richer collection with six topical documents plus a live HTTPBin sample:
+
+```sh
+uv run --frozen --no-editable search-engine demo test-corpus
+```
+
+Then search the collection:
+
+```sh
+uv run --frozen --no-editable search-engine search "python testing" --mode and --collection <id>
+uv run --frozen --no-editable search-engine search "positional inverted index" --mode phrase
+```
+
 ## Configuration and optional AI
 
 Edit [config.toml](config.toml); see the [configuration reference](docs/development/configuration.md). Environment overrides `.env`, then TOML, then defaults. Examples: `SEARCH_DATABASE`, `SEARCH_SERVER__PORT`, `SEARCH_LLM__TOP_K`. `SEARCH_API_URL` overrides the CLI connection address; keep it aligned with the server port.
 
-Run `uv run --frozen --no-editable search-engine configure-ai` to enter an LLM provider API key through a hidden prompt. It creates or updates only `ROUTERAI_API_KEY` in the local `.env` file and applies owner-only file permissions. Restart the server afterward. Do not pass the key as a command-line argument. The key is optional. AI answers are enabled by default but can be unchecked in the browser or disabled with `--no-ai`; ordinary indexed search works without the key or provider. Selected document excerpts are transmitted externally only when generation is requested. The configured DeepSeek model uses RouterAI's OpenAI-compatible API, bounded lexical context and validated document IDs. No embeddings are used.
+Run `uv run --frozen --no-editable search-engine configure-ai` to enter an LLM provider API key (`ROUTERAI_API_KEY`) through a hidden prompt. It creates or updates only that setting in `.env` with owner-only file permissions. Restart the server after setting the key. The key is optional — ordinary search works without it; use `--no-ai` or uncheck AI in the browser to disable generation. Selected document excerpts are transmitted externally only when generation is requested.
 
 The explicit paid smoke test uses synthetic text and is excluded from ordinary tests/CI:
 
@@ -83,7 +108,19 @@ Documentation includes [architecture](docs/architecture/index.md), [object model
 
 ## Project structure
 
-`domain/` holds identity entities, immutable values and lexical algorithms. `application/` owns use cases and repository/provider Protocols. `infrastructure/` contains explicit SQLite mapping, transaction management, migrations, extraction, HTTPS and AI adapters. `interfaces/` contains FastAPI, Typer and local frontend assets. `bootstrap.py` constructs the dependency graph. Tests are separated into unit, integration and E2E; demo documents and profiler workloads are independent of runtime data.
+```
+domain/        Entity identities, immutable values, lexical algorithms
+application/   Use cases and Provider/Repository Protocols
+infrastructure/ SQLite stores, migrations, HTTPX fetcher, RouterAI adapter
+interfaces/    FastAPI, Typer CLI, vanilla frontend assets
+bootstrap.py   Constructor injection and dependency graph
+tests/         unit/, integration/, e2e/ with temporary real databases
+scripts/       SVG generators, smoke test, profiling workload
+```
+
+![Layered application architecture](docs/assets/diagrams/architecture.svg)
+
+![Repository tree](docs/assets/diagrams/repository.svg)
 
 ## Limits
 
