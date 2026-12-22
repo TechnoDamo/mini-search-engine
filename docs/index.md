@@ -4,7 +4,7 @@ A local-first search application for managed TXT, PDF and DOCX documents, collec
 
 ## Copy, paste and run on macOS or Linux
 
-Git and curl are the only prerequisites. This installs uv when needed, creates the locked Python environment, initializes demo data, asks for an optional RouterAI key through a hidden prompt, and starts the application:
+Git and curl are the only prerequisites. This installs uv when needed, creates the locked Python environment, activates it so `search-engine` works as a bare command, initializes demo data, asks for an optional LLM provider key through a hidden prompt, and starts the application:
 
 ```sh
 git clone https://github.com/TechnoDamo/mini-search-engine.git
@@ -14,22 +14,24 @@ if ! command -v uv >/dev/null 2>&1; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 uv sync --frozen --no-editable
-uv run --frozen --no-editable search-engine setup --seed
-uv run --frozen --no-editable search-engine configure-ai
-uv run --frozen --no-editable search-engine serve
+source .venv/bin/activate
+search-engine setup --seed
+search-engine configure-ai
+search-engine serve
 ```
 
-Paste the RouterAI key at the prompt and press Enter. The input is hidden and stored only in the Git-ignored `.env` file. For local search without AI, skip `configure-ai`, uncheck AI in the browser, or add `--no-ai` to CLI searches.
+Paste the key at the `LLM Provider API key:` prompt and press Enter. The input is hidden and stored only in the Git-ignored `.env` file. For local search without AI, skip `configure-ai`, uncheck AI in the browser, or add `--no-ai` to CLI searches.
 
 Leave the server running in this terminal and open <http://127.0.0.1:8000>. Use **another terminal** for CLI commands:
 
 ```sh
 cd mini-search-engine
-uv run --frozen --no-editable search-engine document add demo/python.txt --title "Python notes"
-uv run --frozen --no-editable search-engine search "python testing" --mode and
+source .venv/bin/activate
+search-engine document add demo/python.txt --title "Python notes"
+search-engine search "python testing" --mode and
 ```
 
-To enter or replace the AI key later, run `uv run --frozen --no-editable search-engine configure-ai` and restart the server. Press Ctrl+C in the server terminal to stop it.
+To enter or replace the AI key later, activate the environment and run `search-engine configure-ai`, then restart the server. Press Ctrl+C in the server terminal to stop it.
 
 ## Documentation map
 
