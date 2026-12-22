@@ -13,3 +13,7 @@ For scope \(S\), \(N=|S|\), average document length \(\overline L\), document le
 \]
 
 Current defaults are \(k_1=1.2\) and \(b=0.75\). Scores sort descending, then immutable document IDs ascending. Scope statistics include all documents in the scope, even those that do not match the query.
+
+![Indexing and retrieval](../assets/diagrams/index-algorithms.svg)
+
+![Transactions and snippet selection](../assets/diagrams/transactions.svg)

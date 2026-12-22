@@ -3,7 +3,7 @@
 import json
 import sqlite3
 
-from search_engine.domain.models import AppError, Document, TokenOccurrence
+from search_engine.domain.models import AppError, Document, DocumentFormat, TokenOccurrence
 
 from .database import utcnow
 
@@ -59,7 +59,7 @@ class SQLiteDocumentRepository:
             row["title"],
             row["text"],
             row["token_count"],
-            row["format"],
+            DocumentFormat(row["format"]),
             row["web_resource_id"],
         )
 

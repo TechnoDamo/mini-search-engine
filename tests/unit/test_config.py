@@ -1,3 +1,5 @@
+from contextlib import closing
+
 import pytest
 from pydantic import ValidationError
 
@@ -33,5 +35,5 @@ def test_typo_and_invalid_values_fail(tmp_path, monkeypatch):
 
 def test_sqlite_timeout_applied(tmp_path):
     database = Database(tmp_path / "test.sqlite", busy_timeout_ms=1234)
-    with database.connect() as connection:
+    with closing(database.connect()) as connection:
         assert connection.execute("PRAGMA busy_timeout").fetchone()[0] == 1234

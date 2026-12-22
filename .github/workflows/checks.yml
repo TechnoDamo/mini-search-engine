@@ -11,10 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --no-editable
-      - run: uv run --frozen pytest -q
-      - run: uv run --frozen ruff check src tests
-      - run: uv run --frozen mypy src --ignore-missing-imports
-      - run: uv run --frozen mkdocs build --strict
+      - run: uv run --frozen --no-editable pytest -q
+      - run: uv run --frozen --no-editable ruff check src tests
+      - run: uv run --frozen --no-editable mypy src --ignore-missing-imports
+      - run: uv run --frozen --no-editable mkdocs build --strict
 
   browser:
     runs-on: ubuntu-latest
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --no-editable
-      - run: uv run --no-editable playwright install --with-deps chromium
-      - run: uv run --no-editable pytest -q tests/e2e/test_browser.py
+      - run: uv run --frozen --no-editable playwright install --with-deps chromium
+      - run: uv run --frozen --no-editable pytest -q tests/e2e/test_browser.py
         env:
           RUN_BROWSER_TESTS: '1'

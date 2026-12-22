@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from search_engine.domain.messages import message_for
+
 
 class SearchMode(StrEnum):
     OR = "or"
@@ -10,9 +12,86 @@ class SearchMode(StrEnum):
     PHRASE = "phrase"
 
 
+class CollectionType(StrEnum):
+    LOCAL = "local"
+    WEB = "web"
+    MIXED = "mixed"
+
+
+class DocumentFormat(StrEnum):
+    TXT = "TXT"
+    PDF = "PDF"
+    DOCX = "DOCX"
+    HTML = "HTML"
+
+
+class WebResourceType(StrEnum):
+    WEBSITE = "website"
+    SECTION = "section"
+    PAGE = "page"
+
+
+class OperationType(StrEnum):
+    CRAWL = "crawl"
+    REFRESH = "refresh"
+    REBUILD = "rebuild"
+    LIVE_SEARCH = "live_search"
+
+
+class OperationStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    CANCELLING = "cancelling"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    INTERRUPTED = "interrupted"
+
+
+class ActivityType(StrEnum):
+    SEARCH = "search"
+    ADD = "add"
+    EDIT = "edit"
+    DELETE = "delete"
+    MEMBERSHIP = "membership"
+    CLEAR = "clear"
+    REBUILD = "rebuild"
+    REFRESH = "refresh"
+    CANCEL = "cancel"
+
+
+class IndexingStatus(StrEnum):
+    NOT_INDEXED = "not_indexed"
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class CoverageType(StrEnum):
+    PARTIAL = "partial"
+    FULL = "full"
+
+
+class SourceScope(StrEnum):
+    ALL = "all"
+    LOCAL = "local"
+    WEB = "web"
+
+
 @dataclass(eq=False)
 class Entity:
     id: int
+
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "id" and "id" in self.__dict__:
+            raise AttributeError("Entity identity is immutable")
+        super().__setattr__(name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if name == "id":
+            raise AttributeError("Entity identity is immutable")
+        super().__delattr__(name)
 
     def __eq__(self, other: object) -> bool:
         return type(self) is type(other) and self.id == other.id  # type: ignore[attr-defined]
@@ -26,32 +105,32 @@ class Document(Entity):
     title: str
     text: str
     token_count: int
-    format: str = "TXT"
+    format: DocumentFormat = DocumentFormat.TXT
     web_resource_id: int | None = None
 
 
 @dataclass(eq=False)
 class Collection(Entity):
     name: str
-    type: str
+    type: CollectionType
 
 
 @dataclass(eq=False)
 class WebResource(Entity):
     canonical_url: str
-    type: str
+    type: WebResourceType
     parent_id: int | None
 
 
 @dataclass(eq=False)
 class Operation(Entity):
-    type: str
-    status: str
+    type: OperationType
+    status: OperationStatus
 
 
 @dataclass(eq=False)
 class ActivityEvent(Entity):
-    type: str
+    type: ActivityType
     details: str
 
 
@@ -72,7 +151,7 @@ class TokenOccurrence:
 class SearchQuery:
     text: str
     mode: SearchMode = SearchMode.OR
-    source: str = "all"
+    source: SourceScope = SourceScope.ALL
     collections: tuple[int, ...] = ()
 
 
@@ -88,6 +167,7 @@ class SearchResult:
 class AppError(Exception):
     """An expected failure with a stable machine-readable code."""
 
-    def __init__(self, code: str, message: str, status: int = 400):
+    def __init__(self, code: str, message: str | None = None, status: int = 400):
+        message = message if message is not None else message_for(code)
         self.code, self.message, self.status = code, message, status
         super().__init__(message)

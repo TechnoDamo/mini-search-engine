@@ -1,54 +1,51 @@
-10 docs: 1.796 ms/search
-         83721 function calls (77921 primitive calls) in 0.034 seconds
+10 docs: 2.012 ms/search
+         107945 function calls (102141 primitive calls) in 0.039 seconds
 
    Ordered by: cumulative time
-   List reduced from 60 to 8 due to restriction <8>
+   List reduced from 109 to 8 due to restriction <8>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-       20    0.001    0.000    0.036    0.002 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/application/services.py:190(search)
-      200    0.003    0.000    0.012    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:48(snippet)
-      220    0.009    0.000    0.009    0.000 {method 'execute' of 'sqlite3.Connection' objects}
-       40    0.000    0.000    0.007    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/infrastructure/database.py:49(__exit__)
-      220    0.004    0.000    0.007    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:10(tokenize)
-       40    0.005    0.000    0.005    0.000 {method 'close' of 'sqlite3.Connection' objects}
-       40    0.000    0.000    0.005    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/infrastructure/database.py:44(__enter__)
-      200    0.000    0.000    0.004    0.000 /Users/damir/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/dataclasses.py:1484(asdict)
+       20    0.001    0.000    0.040    0.002 services.py:118(search)
+      200    0.004    0.000    0.014    0.000 text.py:75(snippet)
+       20    0.000    0.000    0.012    0.001 stores.py:253(record_search)
+      240    0.010    0.000    0.010    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       40    0.000    0.000    0.009    0.000 {built-in method builtins.next}
+       40    0.001    0.000    0.009    0.000 stores.py:218(snapshot)
+       40    0.000    0.000    0.007    0.000 database.py:69(__exit__)
+      220    0.004    0.000    0.007    0.000 text.py:12(tokenize)
 
 
 
-100 docs: 2.476 ms/search
-         202521 function calls (190921 primitive calls) in 0.046 seconds
+100 docs: 3.490 ms/search
+         252421 function calls (240821 primitive calls) in 0.068 seconds
 
    Ordered by: cumulative time
-   List reduced from 60 to 8 due to restriction <8>
+   List reduced from 72 to 8 due to restriction <8>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-       20    0.007    0.000    0.049    0.002 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/application/services.py:190(search)
-      400    0.005    0.000    0.023    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:48(snippet)
-      420    0.008    0.000    0.014    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:10(tokenize)
-      400    0.000    0.000    0.008    0.000 /Users/damir/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/dataclasses.py:1484(asdict)
-12000/400    0.004    0.000    0.007    0.000 /Users/damir/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/dataclasses.py:1508(_asdict_inner)
-     2020    0.001    0.000    0.004    0.000 {built-in method builtins.sum}
-      220    0.004    0.000    0.004    0.000 {method 'execute' of 'sqlite3.Connection' objects}
-     6000    0.002    0.000    0.004    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/application/services.py:236(<genexpr>)
+       20    0.001    0.000    0.070    0.003 services.py:118(search)
+      400    0.009    0.000    0.029    0.000 text.py:75(snippet)
+       40    0.000    0.000    0.015    0.000 {built-in method builtins.next}
+       40    0.006    0.000    0.015    0.000 stores.py:218(snapshot)
+      420    0.008    0.000    0.014    0.000 text.py:12(tokenize)
+       20    0.000    0.000    0.013    0.001 contextlib.py:136(__enter__)
+       20    0.000    0.000    0.012    0.001 stores.py:253(record_search)
+      240    0.011    0.000    0.011    0.000 {method 'execute' of 'sqlite3.Connection' objects}
 
 
 
-500 docs: 5.378 ms/search
-         394521 function calls (382921 primitive calls) in 0.104 seconds
+500 docs: 6.201 ms/search
+         444421 function calls (432821 primitive calls) in 0.122 seconds
 
    Ordered by: cumulative time
-   List reduced from 60 to 8 due to restriction <8>
+   List reduced from 72 to 8 due to restriction <8>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-       20    0.031    0.002    0.107    0.005 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/application/services.py:190(search)
-      400    0.005    0.000    0.023    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:48(snippet)
-    10020    0.003    0.000    0.020    0.000 {built-in method builtins.sum}
-    30000    0.009    0.000    0.017    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/application/services.py:236(<genexpr>)
-      420    0.008    0.000    0.014    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/domain/text.py:10(tokenize)
-      220    0.009    0.000    0.009    0.000 {method 'execute' of 'sqlite3.Connection' objects}
-       40    0.000    0.000    0.009    0.000 /Users/damir/Documents/ChatGPT/Python & Software Development/mini-search-engine/src/search_engine/infrastructure/database.py:49(__exit__)
-      400    0.000    0.000    0.008    0.000 /Users/damir/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/dataclasses.py:1484(asdict)
-
-
-
+       20    0.004    0.000    0.123    0.006 services.py:118(search)
+       40    0.000    0.000    0.046    0.001 {built-in method builtins.next}
+       40    0.031    0.001    0.046    0.001 stores.py:218(snapshot)
+       20    0.000    0.000    0.043    0.002 contextlib.py:136(__enter__)
+      400    0.009    0.000    0.030    0.000 text.py:75(snippet)
+    10000    0.002    0.000    0.020    0.000 {built-in method builtins.sum}
+    30000    0.009    0.000    0.017    0.000 services.py:137(<genexpr>)
+      420    0.008    0.000    0.015    0.000 text.py:12(tokenize)

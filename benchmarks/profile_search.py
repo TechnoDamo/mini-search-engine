@@ -12,16 +12,17 @@ from search_engine.application.services import DocumentService, SearchService
 from search_engine.config import Settings
 from search_engine.domain.models import SearchQuery
 from search_engine.infrastructure.database import Database
+from search_engine.infrastructure.stores import SQLiteDocumentStore, SQLiteSearchStore
 
 
 def measure(size: int) -> tuple[float, str]:
     with tempfile.TemporaryDirectory() as directory:
         settings = Settings(database=Path(directory) / "bench.sqlite3", _env_file=None)
         database = Database(settings.database)
-        documents = DocumentService(database, Lock())
+        documents = DocumentService(SQLiteDocumentStore(database), Lock())
         for number in range(size):
             documents.save(f"Document {number}", f"python testing example {number} " * 4)
-        search = SearchService(database, settings)
+        search = SearchService(SQLiteSearchStore(database), settings)
         profile = cProfile.Profile()
         start = time.perf_counter()
         profile.enable()
@@ -30,7 +31,7 @@ def measure(size: int) -> tuple[float, str]:
         profile.disable()
         duration = (time.perf_counter() - start) / 20
         output = io.StringIO()
-        pstats.Stats(profile, stream=output).sort_stats("cumulative").print_stats(8)
+        pstats.Stats(profile, stream=output).strip_dirs().sort_stats("cumulative").print_stats(8)
         return duration, output.getvalue()
 
 

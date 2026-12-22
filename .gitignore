@@ -24,3 +24,5 @@ data/
 /.private/
 /AGENTS.md
 /docs/development/implementation-assignment.md
+
+.hypothesis/

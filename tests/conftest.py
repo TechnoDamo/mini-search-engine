@@ -10,6 +10,12 @@ from search_engine.application.services import (
 )
 from search_engine.config import Settings
 from search_engine.infrastructure.database import Database
+from search_engine.infrastructure.stores import (
+    SQLiteCollectionStore,
+    SQLiteDocumentStore,
+    SQLiteIndexStore,
+    SQLiteSearchStore,
+)
 
 
 @pytest.fixture
@@ -18,9 +24,9 @@ def services(tmp_path):
     database = Database(settings.database)
     lock = Lock()
     return (
-        DocumentService(database, lock),
-        SearchService(database, settings),
-        CollectionService(database),
-        IndexService(database, lock),
+        DocumentService(SQLiteDocumentStore(database), lock),
+        SearchService(SQLiteSearchStore(database), settings),
+        CollectionService(SQLiteCollectionStore(database)),
+        IndexService(SQLiteIndexStore(database), lock),
         database,
     )

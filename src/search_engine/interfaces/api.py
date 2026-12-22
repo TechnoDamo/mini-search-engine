@@ -3,31 +3,57 @@
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
-from threading import Lock
+from typing import Any, Literal
 
 import anyio
-from fastapi import FastAPI, File, Query, UploadFile
+from fastapi import FastAPI, File, Form, Query, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from filelock import FileLock
 from pydantic import BaseModel, Field
 
-from search_engine.application.answers import AnswerGenerationService
-from search_engine.application.operations import OperationService
-from search_engine.application.services import (
-    CollectionService,
-    DocumentService,
-    IndexService,
-    SearchService,
-)
-from search_engine.application.web import WebResourceService
-from search_engine.application.worker import MaintenanceWorker
+from search_engine.bootstrap import build_services
 from search_engine.config import Settings, load_settings
-from search_engine.domain.models import AppError, SearchMode, SearchQuery
-from search_engine.infrastructure.crawler import Crawler, SafeWebFetcher
-from search_engine.infrastructure.database import Database, SQLiteUnitOfWork
-from search_engine.infrastructure.llm import OpenAICompatibleProvider
+from search_engine.domain.models import (
+    AppError,
+    CollectionType,
+    SearchMode,
+    SearchQuery,
+    SourceScope,
+    WebResourceType,
+)
+
+
+class PageResponse(BaseModel):
+    """Consistent backend pagination envelope."""
+
+    items: list[dict[str, Any]]
+    total: int
+    limit: int
+    offset: int
+
+
+class AnswerResponse(BaseModel):
+    status: Literal["disabled", "generated", "skipped", "failed"]
+    text: str = ""
+    sources: list[int] = Field(default_factory=list)
+    error: str | None = None
+
+
+class SearchResponse(PageResponse):
+    answer: AnswerResponse
+
+
+class OperationAccepted(BaseModel):
+    operation_id: int
+    status: Literal["queued"]
+
+
+class ErrorResponse(BaseModel):
+    error_code: str
+    message: str
+    details: list[dict[str, Any]] | None = None
 
 
 class DocumentInput(BaseModel):
@@ -37,7 +63,7 @@ class DocumentInput(BaseModel):
 
 class CollectionInput(BaseModel):
     name: str
-    type: str = "mixed"
+    type: CollectionType = CollectionType.MIXED
 
 
 class RefreshInput(BaseModel):
@@ -47,13 +73,13 @@ class RefreshInput(BaseModel):
 
 class WebInput(BaseModel):
     url: str
-    type: str = "page"
+    type: WebResourceType = WebResourceType.PAGE
 
 
 class SearchInput(BaseModel):
     query: str
     mode: SearchMode = SearchMode.OR
-    source: str = "all"
+    source: SourceScope = SourceScope.ALL
     collections: list[int] = Field(default_factory=list)
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
@@ -62,36 +88,16 @@ class SearchInput(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    database = Database(settings.database, settings.storage.busy_timeout_ms)
-    lock = Lock()
-    documents = DocumentService(database, lock)
-    collections = CollectionService(database)
-    search = SearchService(database, settings)
-    index = IndexService(database, lock)
-    answers = AnswerGenerationService(settings.llm, OpenAICompatibleProvider(settings.llm))
-    operations = OperationService(database, settings.operations.queue_capacity)
-    web = WebResourceService(database)
-    crawl_settings = settings.crawler
-    worker = MaintenanceWorker(
-        operations,
-        web,
-        Crawler(
-            SafeWebFetcher(
-                crawl_settings.timeout_seconds,
-                crawl_settings.max_response_bytes,
-                crawl_settings.max_redirects,
-            ),
-            crawl_settings.max_pages,
-            crawl_settings.max_depth,
-            crawl_settings.concurrency,
-        ),
-        index,
-        search,
-        lock,
-        settings.operations.poll_seconds,
-    )
-
-    worker.answers = answers
+    services = build_services(settings)
+    lock = services.mutation_lock
+    documents = services.documents
+    collections = services.collections
+    search = services.search
+    history = services.history
+    answers = services.answers
+    operations = services.operations
+    web = services.web
+    worker = services.worker
 
     @asynccontextmanager
     async def lifespan(app):
@@ -103,10 +109,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             worker.stopping = True
-            await task
-            process_lock.release()
+            try:
+                await task
+            finally:
+                process_lock.release()
 
-    app = FastAPI(lifespan=lifespan, title="Mini Search Engine", version="0.1.0")
+    app = FastAPI(
+        lifespan=lifespan,
+        title="Mini Search Engine",
+        version="0.1.0",
+        responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 422, 500)},
+    )
 
     import sqlite3
 
@@ -153,7 +166,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    @app.get("/api/v1/documents")
+    @app.get("/api/v1/documents", response_model=PageResponse)
     def list_documents(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
         return documents.list(limit, offset)
 
@@ -162,9 +175,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return documents.save(value.title, value.text)
 
     upload_file_param = File(...)
+    upload_title_param = Form(None)
 
     @app.post("/api/v1/documents/upload", status_code=201)
-    async def upload_document(file: UploadFile = upload_file_param):
+    async def upload_document(
+        file: UploadFile = upload_file_param, title: str | None = upload_title_param
+    ):
         from search_engine.infrastructure.extractors import extract
 
         filename = file.filename or ""
@@ -177,7 +193,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         text, format = await anyio.to_thread.run_sync(extract, content, filename)
         return await anyio.to_thread.run_sync(
-            lambda: documents.save(Path(filename).stem, text, format=format, filename=filename)
+            lambda: documents.save(
+                title or Path(filename).stem, text, format=format, filename=filename
+            )
         )
 
     @app.post("/api/v1/documents/{document_id}/replace")
@@ -205,7 +223,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def delete_document(document_id: int):
         documents.delete(document_id)
 
-    @app.post("/api/v1/search")
+    @app.post("/api/v1/search", response_model=SearchResponse)
     async def search_documents(value: SearchInput):
         result = await anyio.to_thread.run_sync(
             lambda: search.search(
@@ -218,42 +236,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         result["answer"] = await answers.generate(value.query, context, value.generate_answer)
         return result
 
-    @app.post("/api/v1/search/live", status_code=202)
+    @app.post("/api/v1/search/live", status_code=202, response_model=OperationAccepted)
     def live_search(value: SearchInput):
         from search_engine.domain.text import tokenize
 
         if not tokenize(value.query):
             raise AppError("empty_query", "Enter at least one searchable word", 422)
-        resource_ids: list[int] = []
-        with SQLiteUnitOfWork(database, False) as uow:
-            if value.source != "local":
-                if value.collections:
-                    for collection_id in value.collections:
-                        resource_ids.extend(
-                            row[0]
-                            for row in uow.connection.execute(
-                                "SELECT resource_id FROM collection_web_resources WHERE collection_id=?",
-                                (collection_id,),
-                            )
-                        )
-                else:
-                    resource_ids = [
-                        row[0]
-                        for row in uow.connection.execute(
-                            "SELECT w.id FROM web_resources w JOIN web_coverage_types c ON c.id=w.coverage_id WHERE c.name='full'"
-                        )
-                    ]
+        resource_ids = web.selected(value.collections) if value.source != "local" else []
         return operations.enqueue(
             "live_search", {"resource_ids": sorted(set(resource_ids)), "search": value.model_dump()}
         )
 
-    @app.get("/api/v1/collections")
+    @app.get("/api/v1/collections", response_model=PageResponse)
     def list_collections(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
         return collections.list(limit, offset)
 
     @app.post("/api/v1/collections", status_code=201)
     def add_collection(value: CollectionInput):
         return collections.create(value.name, value.type)
+
+    @app.put("/api/v1/collections/{collection_id}")
+    def edit_collection(collection_id: int, value: CollectionInput):
+        return collections.update(collection_id, value.name, value.type)
 
     @app.get("/api/v1/collections/{collection_id}/documents")
     def collection_documents(collection_id: int):
@@ -282,11 +286,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             lock.release()
 
-    @app.post("/api/v1/index/rebuild", status_code=202)
+    @app.post("/api/v1/index/rebuild", status_code=202, response_model=OperationAccepted)
     def rebuild():
         return operations.enqueue("rebuild", {})
 
-    @app.get("/api/v1/operations")
+    @app.get("/api/v1/operations", response_model=PageResponse)
     def list_operations(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
         return operations.list(limit, offset)
 
@@ -298,30 +302,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def cancel_operation(operation_id: int):
         operations.cancel(operation_id)
 
-    @app.post("/api/v1/web-resources/refresh", status_code=202)
+    @app.post("/api/v1/web-resources/refresh", status_code=202, response_model=OperationAccepted)
     def bulk_refresh(value: RefreshInput):
-        ids = set(value.resource_ids)
-        with SQLiteUnitOfWork(database, False) as uow:
-            for collection_id in value.collections:
-                ids.update(
-                    row[0]
-                    for row in uow.connection.execute(
-                        "SELECT resource_id FROM collection_web_resources WHERE collection_id=?",
-                        (collection_id,),
-                    )
-                )
-            if not ids and not value.collections and not value.resource_ids:
-                ids.update(
-                    row[0]
-                    for row in uow.connection.execute(
-                        "SELECT w.id FROM web_resources w JOIN web_coverage_types c ON c.id=w.coverage_id WHERE c.name='full'"
-                    )
-                )
-        for resource_id in ids:
-            web.get(resource_id)
+        ids = web.selected(value.collections, value.resource_ids)
         return operations.enqueue("refresh", {"resource_ids": sorted(ids)})
 
-    @app.get("/api/v1/web-resources")
+    @app.get("/api/v1/web-resources", response_model=PageResponse)
     def list_web(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
         return web.list(limit, offset)
 
@@ -338,7 +324,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             lock.release()
 
-    @app.post("/api/v1/web-resources/{resource_id}/refresh", status_code=202)
+    @app.post(
+        "/api/v1/web-resources/{resource_id}/refresh",
+        status_code=202,
+        response_model=OperationAccepted,
+    )
     def refresh_web(resource_id: int):
         web.get(resource_id)
         queued = operations.enqueue("refresh", {"resource_id": resource_id})
@@ -353,35 +343,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def remove_web_member(collection_id: int, resource_id: int):
         web.membership(collection_id, resource_id, True)
 
-    @app.get("/api/v1/activities")
+    @app.get("/api/v1/activities", response_model=PageResponse)
     def activities(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
-        with SQLiteUnitOfWork(database, False) as uow:
-            c = uow.connection
-            total = c.execute("SELECT COUNT(*) FROM history_activities").fetchone()[0]
-            rows = c.execute(
-                "SELECT a.id,t.name AS type,a.details_json,a.occurred_at FROM history_activities a JOIN history_activity_types t ON t.id=a.type_id ORDER BY a.id DESC LIMIT ? OFFSET ?",
-                (limit, offset),
-            )
-            return {
-                "items": [dict(row) for row in rows],
-                "total": total,
-                "limit": limit,
-                "offset": offset,
-            }
+        return history.list(limit, offset)
 
     @app.delete("/api/v1/activities", status_code=204)
     def clear_activities():
-        with SQLiteUnitOfWork(database) as uow:
-            uow.connection.execute("DELETE FROM history_activities")
+        history.clear()
 
     static = Path(__file__).with_name("static")
     app.mount("/assets", StaticFiles(directory=static), name="assets")
+
+    @app.get("/viewer/{document_id}", include_in_schema=False)
+    def viewer(document_id: int):
+        return FileResponse(static / "index.html")
 
     @app.get("/")
     def home():
         return FileResponse(static / "index.html")
 
     return app
-
-
-app = create_app()

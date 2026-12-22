@@ -31,3 +31,13 @@ def test_original_spans_are_ordered(text):
     for t in tokens:
         assert 0 <= t.span.start < t.span.end <= len(text)
     assert all(a.span.end <= b.span.start for a, b in itertools.pairwise(tokens))
+
+
+def test_long_phrase_keeps_complete_match_in_snippet():
+    from search_engine.domain.text import snippet
+
+    query = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta"]
+    text = "prefix " + " ".join(query) + " suffix"
+    excerpt, spans = snippet(text, query, size=15, phrase=True)
+    assert " ".join(query) in excerpt
+    assert len(spans) == len(query)

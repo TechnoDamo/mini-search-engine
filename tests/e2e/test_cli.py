@@ -21,7 +21,8 @@ def test_cli_and_server_share_database(tmp_path):
             sys.executable,
             "-m",
             "uvicorn",
-            "search_engine.interfaces.api:app",
+            "search_engine.interfaces.api:create_app",
+            "--factory",
             "--host",
             "127.0.0.1",
             "--port",
@@ -54,6 +55,42 @@ def test_cli_and_server_share_database(tmp_path):
         )
         # Typer app is exposed by the installed entry point, not module execution.
         assert add.returncode == 0
+        import json
+
+        documents = httpx.get(f"http://127.0.0.1:{port}/api/v1/documents").json()
+        assert documents["total"] == 1 and documents["items"][0]["text"] == "python testing"
+        search = subprocess.run(
+            [
+                str(Path(sys.executable).with_name("search-engine")),
+                "search",
+                "python testing",
+                "--mode",
+                "and",
+                "--no-ai",
+                "--json",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        assert search.returncode == 0, search.stderr
+        result = json.loads(search.stdout)
+        assert result["total"] == 1 and result["answer"]["status"] == "disabled"
+        missing = subprocess.run(
+            [
+                str(Path(sys.executable).with_name("search-engine")),
+                "document",
+                "add",
+                str(tmp_path / "missing.txt"),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        assert missing.returncode == 1 and "File not found" in missing.stderr
+
     finally:
         server.terminate()
         server.wait(timeout=5)

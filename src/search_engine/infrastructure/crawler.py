@@ -16,6 +16,8 @@ from search_engine.domain.models import AppError
 def canonical_url(url: str) -> str:
     """Preserve path and query identity while rejecting unsafe URL syntax."""
     try:
+        if any(ord(character) < 32 for character in url) or "\\" in url:
+            raise ValueError("Invalid URL characters")
         value = urlsplit(url)
         if value.scheme != "https" or not value.hostname or value.username or value.password:
             raise ValueError("HTTPS without credentials required")
@@ -48,6 +50,7 @@ class FetchedPage:
     text: str = ""
     links: list[str] = field(default_factory=list)
     redirects: list[dict] = field(default_factory=list)
+    content_type: str = "text/html"
 
 
 class SafeWebFetcher:
@@ -56,11 +59,15 @@ class SafeWebFetcher:
     def __init__(self, timeout: float = 30, max_bytes: int = 2_000_000, max_redirects: int = 5):
         self.timeout, self.max_bytes, self.max_redirects = timeout, max_bytes, max_redirects
 
-    async def fetch(self, url: str, root: str | None = None) -> FetchedPage:
+    async def fetch(
+        self, url: str, root: str | None = None, policy: RobotFileParser | None = None
+    ) -> FetchedPage:
         requested = canonical_url(url)
         current = requested
         redirects = []
         for _ in range(self.max_redirects + 1):
+            if policy is not None and not policy.can_fetch("MiniSearchEngine", current):
+                raise AppError("robots_disallowed", "Redirect target is disallowed by robots.txt")
             parsed = urlsplit(current)
             host = parsed.hostname or ""
             addresses = await asyncio.to_thread(
@@ -155,11 +162,26 @@ class Crawler:
                     continue
                 batch.append((url, depth))
             results = await asyncio.gather(
-                *(self.fetcher.fetch(url, root) for url, _ in batch), return_exceptions=True
+                *(
+                    self.fetcher.fetch(
+                        url,
+                        root
+                        if recursive
+                        else urlunsplit(("https", urlsplit(root).netloc, "/", "", "")),
+                        policy,
+                    )
+                    for url, _ in batch
+                ),
+                return_exceptions=True,
             )
             for (url, depth), result in zip(batch, results, strict=True):
                 if isinstance(result, BaseException):
                     errors.append({"url": url, "error": type(result).__name__})
+                    continue
+                if result.status == 200 and not any(
+                    kind in result.content_type for kind in ("text/html", "application/xhtml+xml")
+                ):
+                    errors.append({"url": url, "error": "unsupported_content"})
                     continue
                 pages.append(result)
                 if recursive and depth < self.max_depth:

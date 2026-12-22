@@ -34,4 +34,4 @@ ignore_missing_imports = true
 package = true
 
 [tool.setuptools.package-data]
-search_engine = ["interfaces/static/*", "infrastructure/migrations/*.sql", "infrastructure/prompts/*"]
+search_engine = ["interfaces/static/*", "interfaces/static/icons/*", "infrastructure/migrations/*.sql", "infrastructure/prompts/*"]

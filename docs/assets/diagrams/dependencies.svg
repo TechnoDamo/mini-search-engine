@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="570" viewBox="0 0 1400 570"><style>svg{max-width:100%;height:auto}@media(prefers-color-scheme:dark){text{fill:#e5eaf2}rect[fill="#f8fafc"]{fill:#111820}rect[fill="#e1edff"]{fill:#1b3557}rect[fill="#e0f3e9"]{fill:#173c32}rect[fill="#fff0d4"]{fill:#44361d}rect[fill="#eee5ff"]{fill:#34264e}rect[fill="#ffe4ea"]{fill:#452736}rect[fill="#e6edf2"]{fill:#253440}}</style><title>Manual dependency injection and persistence boundaries</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">Manual dependency injection and persistence boundaries</text>
+<rect x="25" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="97" font-size="16" font-weight="600">Interfaces</text><line x1="25" y1="110" x2="445" y2="110" stroke="#8ca1b9"/>
+<text x="39" y="133" font-size="12">Typer CLI → localhost HTTP</text>
+<text x="39" y="150" font-size="12">Vanilla browser → same REST API</text>
+<text x="39" y="167" font-size="12">Pydantic input/output contracts</text>
+<rect x="485" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="97" font-size="16" font-weight="600">bootstrap.py</text><line x1="485" y1="110" x2="905" y2="110" stroke="#8ca1b9"/>
+<text x="499" y="133" font-size="12">Constructs one Services graph</text>
+<text x="499" y="150" font-size="12">Constructor injection of adapters</text>
+<text x="499" y="167" font-size="12">One mutation lock and FIFO worker</text>
+<rect x="945" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="97" font-size="16" font-weight="600">Application services</text><line x1="945" y1="110" x2="1365" y2="110" stroke="#8ca1b9"/>
+<text x="959" y="133" font-size="12">Documents / collections / search / index</text>
+<text x="959" y="150" font-size="12">Web resources / operation / activity</text>
+<text x="959" y="167" font-size="12">AnswerGenerationService</text>
+<rect x="25" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="337" font-size="16" font-weight="600">Core-owned Protocols</text><line x1="25" y1="350" x2="445" y2="350" stroke="#8ca1b9"/>
+<text x="39" y="373" font-size="12">DocumentStore / CollectionStore</text>
+<text x="39" y="390" font-size="12">SearchStore / IndexStore</text>
+<text x="39" y="407" font-size="12">WebResourceStore / OperationStore</text>
+<text x="39" y="424" font-size="12">ActivityStore / LLMProvider</text>
+<rect x="485" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="337" font-size="16" font-weight="600">Infrastructure adapters</text><line x1="485" y1="350" x2="905" y2="350" stroke="#8ca1b9"/>
+<text x="499" y="373" font-size="12">sqlite3 stores and Unit of Work</text>
+<text x="499" y="390" font-size="12">HTTPX pinned public-IP acquisition</text>
+<text x="499" y="407" font-size="12">OpenAI-compatible RouterAI adapter</text>
+<rect x="945" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="337" font-size="16" font-weight="600">Domain</text><line x1="945" y1="350" x2="1365" y2="350" stroke="#8ca1b9"/>
+<text x="959" y="373" font-size="12">Identity dataclasses and immutable values</text>
+<text x="959" y="390" font-size="12">Unicode tokenization / positions</text>
+<text x="959" y="407" font-size="12">Boolean eligibility / phrase matching</text>
+<text x="959" y="424" font-size="12">BM25 / original-text snippets</text>
+<path d="M695,265 L235,310" stroke="#315b9e" fill="none" marker-end="url(#arrow)"/><text x="470.0" y="287.5" font-size="10">injects</text>
+<path d="M1155,265 L1155,310" stroke="#315b9e" fill="none" marker-end="url(#arrow)"/><text x="1160.0" y="287.5" font-size="10">uses</text>
+<path d="M235,265 L235,310" stroke="#315b9e" fill="none" marker-end="url(#arrow)"/><text x="240.0" y="287.5" font-size="10">through application</text>
+</g></svg>

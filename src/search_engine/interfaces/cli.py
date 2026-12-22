@@ -42,10 +42,29 @@ def request(method: str, path: str, **kwargs):
 
 
 def display(value, as_json: bool):
+    """Render compact human output or the complete machine-readable response."""
     if as_json:
         typer.echo(json.dumps(value, ensure_ascii=False, indent=2))
+        return
+    if value is None:
+        return
+    if isinstance(value, dict) and "items" in value:
+        typer.echo(f"{value['total']} results (offset {value['offset']})")
+        for item in value["items"]:
+            label = item.get("title", item.get("name", item.get("type", "Item")))
+            identity = item.get("document_id", item.get("id", ""))
+            typer.echo(f"#{identity} {label}")
+            if "snippet" in item:
+                typer.echo(item["snippet"])
+        answer = value.get("answer", {})
+        if answer.get("text"):
+            typer.echo("AI answer: " + answer["text"])
+            base = os.environ.get("SEARCH_API_URL", load_settings().cli.api_url).rstrip("/")
+            for document_id in answer.get("sources", []):
+                typer.echo(f"Source #{document_id}: {base}/viewer/{document_id}")
     else:
-        typer.echo(json.dumps(value, ensure_ascii=False, indent=2))
+        for key, item in value.items():
+            typer.echo(f"{key}: {item}")
 
 
 @app.command()
@@ -59,17 +78,19 @@ def serve(host: str | None = None, port: int | None = None):
     import uvicorn
 
     uvicorn.run(
-        "search_engine.interfaces.api:app",
+        "search_engine.interfaces.api:create_app",
+        factory=True,
         host=host,
         port=port,
         workers=1,
         log_level=settings.server.log_level,
+        access_log=False,
     )
 
 
 @app.command()
-def setup():
-    """Initialize the database without adding demo content."""
+def setup(seed: bool = False, interactive: bool = False):
+    """Initialize storage; optionally seed independently managed demo documents."""
     from filelock import FileLock
 
     from search_engine.config import load_settings
@@ -79,7 +100,22 @@ def setup():
     settings.database.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(str(settings.database) + ".lock", timeout=0):
         Database(settings.database, settings.storage.busy_timeout_ms)
-    typer.echo("Database initialized")
+        if interactive and not seed:
+            seed = typer.confirm("Create a demonstration collection?", default=False)
+        if seed:
+            from datetime import UTC, datetime
+
+            from search_engine.bootstrap import build_services
+
+            services = build_services(settings)
+            group = services.collections.create("Demo " + datetime.now(UTC).isoformat(), "local")
+            for title, text in [
+                ("Python", "Python supports dataclasses and protocols."),
+                ("Testing", "Python testing protects invariants."),
+            ]:
+                document = services.documents.save(title, text)
+                services.collections.document(group["id"], document["id"])
+    typer.echo("Database initialized" + (" with demo data" if seed else ""))
 
 
 @document.command("add")
@@ -89,12 +125,24 @@ def document_add(path: Path, title: str = "", as_json: bool = typer.Option(False
         typer.echo("File not found", err=True)
         raise typer.Exit(1)
     with path.open("rb") as stream:
-        display(request("POST", "/documents/upload", files={"file": (path.name, stream)}), as_json)
+        display(
+            request(
+                "POST",
+                "/documents/upload",
+                files={"file": (path.name, stream)},
+                data={"title": title} if title else {},
+            ),
+            as_json,
+        )
 
 
 @document.command("list")
-def document_list(as_json: bool = typer.Option(False, "--json")):
-    display(request("GET", "/documents"), as_json)
+def document_list(
+    as_json: bool = typer.Option(False, "--json"),
+    limit: int = typer.Option(50, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
+):
+    display(request("GET", "/documents", params={"limit": limit, "offset": offset}), as_json)
 
 
 @document.command("show")
@@ -134,6 +182,8 @@ def search(
     ai: bool = typer.Option(True, "--ai/--no-ai"),
     mode: str = "or",
     source: str = "all",
+    limit: int = typer.Option(20, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
     collection_id: list[int] = collection_option,
     as_json: bool = typer.Option(False, "--json"),
 ):
@@ -147,6 +197,8 @@ def search(
                 "source": source,
                 "collections": collection_id,
                 "generate_answer": ai,
+                "limit": limit,
+                "offset": offset,
             },
         ),
         as_json,
@@ -159,8 +211,12 @@ def collection_create(name: str, type: str = "mixed"):
 
 
 @collection.command("list")
-def collection_list():
-    display(request("GET", "/collections"), True)
+def collection_list(
+    limit: int = typer.Option(50, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
+    as_json: bool = typer.Option(False, "--json"),
+):
+    display(request("GET", "/collections", params={"limit": limit, "offset": offset}), as_json)
 
 
 @collection.command("add")
@@ -181,8 +237,12 @@ def index_build():
 
 
 @activity.command("list")
-def activity_list():
-    display(request("GET", "/activities"), True)
+def activity_list(
+    limit: int = typer.Option(50, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
+    as_json: bool = typer.Option(False, "--json"),
+):
+    display(request("GET", "/activities", params={"limit": limit, "offset": offset}), as_json)
 
 
 @app.command("demo-seed")
@@ -224,8 +284,12 @@ def web_add(url: str, type: str = "page"):
 
 
 @web.command("list")
-def web_list():
-    display(request("GET", "/web-resources"), True)
+def web_list(
+    limit: int = typer.Option(50, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
+    as_json: bool = typer.Option(False, "--json"),
+):
+    display(request("GET", "/web-resources", params={"limit": limit, "offset": offset}), as_json)
 
 
 @web.command("refresh")
@@ -239,8 +303,12 @@ def web_delete(resource_id: int):
 
 
 @operation.command("list")
-def operation_list():
-    display(request("GET", "/operations"), True)
+def operation_list(
+    limit: int = typer.Option(50, min=1, max=100),
+    offset: int = typer.Option(0, min=0),
+    as_json: bool = typer.Option(False, "--json"),
+):
+    display(request("GET", "/operations", params={"limit": limit, "offset": offset}), as_json)
 
 
 @operation.command("cancel")
@@ -291,12 +359,41 @@ def web_refresh_all():
 
 
 @app.command("live-search")
-def live_search(query: str, source: str = "all", mode: str = "or"):
+def live_search(
+    query: str, source: str = "all", mode: str = "or", ai: bool = typer.Option(True, "--ai/--no-ai")
+):
     display(
         request(
             "POST",
             "/search/live",
-            json={"query": query, "source": source, "mode": mode, "generate_answer": False},
+            json={"query": query, "source": source, "mode": mode, "generate_answer": ai},
         ),
         True,
     )
+
+
+@collection.command("edit")
+def collection_edit(collection_id: int, name: str, type: str = "mixed"):
+    display(
+        request("PUT", f"/collections/{collection_id}", json={"name": name, "type": type}), True
+    )
+
+
+@document.command("replace")
+def document_replace(document_id: int, path: Path):
+    if not path.is_file():
+        typer.echo("File not found", err=True)
+        raise typer.Exit(1)
+    with path.open("rb") as stream:
+        display(
+            request(
+                "POST", f"/documents/{document_id}/replace", files={"file": (path.name, stream)}
+            ),
+            True,
+        )
+
+
+demo = typer.Typer(help="Repeatable independent demonstration data")
+app.add_typer(demo, name="demo")
+demo.command("seed")(demo_seed)
+index.command("rebuild")(index_build)

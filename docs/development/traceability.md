@@ -1,24 +1,42 @@
 # Requirement traceability
 
-| Area | Implementation | Verification | Status |
-| --- | --- | --- | --- |
-| Local document add/edit/delete | `application/services.py`, `infrastructure/repositories.py` | `test_core.py`, `test_api.py` | Implemented |
-| Persistent custom inverted index | `infrastructure/migrations/001_initial.sql`, `repositories.py` | restart and rebuild integration tests | Implemented |
-| OR/AND/phrase and stable ranking | `domain/text.py`, `SearchService` | full-scan property test, phrase tests | Implemented |
-| Scope-specific BM25 and snippets | `SearchService`, `domain/text.py` | partial tests | Needs more coverage |
-| Collection memberships | `CollectionService` | scope/deletion integration test | Partial |
-| TXT/PDF/DOCX extraction | `infrastructure/extractors.py` | TXT API upload test | Needs PDF/DOCX tests |
-| Browser, CLI, Swagger | `interfaces/` | HTTP test and CLI help | Partial |
-| Web crawl, live search, jobs, LLM | Pending | Pending | Pending |
-| CI, profiling, diagrams, PR/tag | Pending | Pending | Pending |
+Requirement IDs come from the decision log. Verification refers to tests under `tests/` and commands actually run on 2026-12-22. “Verified” is local evidence; GitHub-hosted checks and release steps remain explicitly marked until completed.
 
-| Optional answer adapter | `infrastructure/llm.py`, `application/answers.py` | `test_answers.py`: controlled HTTP, failure, citations, off | Implemented; real smoke pending |
-| Persistent operation transitions | `application/operations.py` | `test_operations.py`: FIFO, cancel, restart | Partial; worker pending |
-| Unicode browser spans | `interfaces/static/app.js` | code-point conversion reviewed | Browser E2E pending |
+| ID | Requirement | Implementation | Verification | Status |
+| --- | --- | --- | --- | --- |
+| T01 | Loader, tokenizer, persistent positional inverted index and search service | `infrastructure/extractors.py`, `domain/text.py`, `infrastructure/repositories.py`, `SearchService` | `test_crud_persistence_rebuild`, `test_schema_and_indexes`, `test_index_against_independent_scan` | Verified |
+| T02 | Add, edit and remove documents with atomic index maintenance and rebuild | `DocumentService`, `SQLiteDocumentRepository`, `SQLiteIndexStore` | `test_crud_persistence_rebuild`, `test_atomic_rollback`, `test_mutation_lock_rejects_index_changes` | Verified |
+| T03 | Multiword OR/AND search and stable ordering | `SearchService`, `domain/text.py` | `test_phrase_and_ties`, Hypothesis `test_index_against_independent_scan` | Verified |
+| T04 | Result context | `domain/text.py::snippet`, `SearchResult`, shared viewer | `test_snippet_matches_exhaustive_window_oracle`, `test_browser_document_search_and_worker` | Verified |
+| T05 | CLI and browser sharing services/storage | Typer HTTP client, FastAPI, vanilla browser | `test_cli_and_server_share_database`, `test_shared_http_workflow`, `test_browser_document_search_and_worker` | Verified |
+| T06 | Documented tokenization and multi-size profiling | `domain/text.py`, `benchmarks/profile_search.py` | `test_unicode_offsets`, `test_original_spans_are_ordered`; fresh cProfile at 10/100/500 documents | Verified |
+| T07 | Edge cases and full-scan comparison | Managed text validation and lexical retrieval | `test_upload_and_validation`, `test_invalid_unicode_is_rejected`, `test_crud_persistence_rebuild`, `test_index_against_independent_scan` | Verified |
+| G01 | Working core, errors, persistence and demo initialization | SQLite migrations, setup/demo commands, message catalog | `test_api_restart_preserves_shared_data`, `test_schema_invariants.py`, CLI E2E | Verified |
+| G02 | Two interfaces, help, validation, clear errors and nonzero exits | `interfaces/cli.py`, `interfaces/api.py` | CLI E2E including missing file; API 404/409/422 tests; browser E2E | Verified |
+| G03 | Domain/application/storage/UI separation and offline core | Layered packages and constructor injection | Unit tests without HTTP/network; composition in `bootstrap.py` | Verified |
+| G04 | Identity, immutable values, invariants and replaceable dependencies | `domain/models.py`, application Protocols, SQL triggers | `test_identity.py`, `test_schema_invariants.py`, controlled fetcher/provider tests | Verified |
+| G05 | Suitable data structures and explained operation costs | Posting maps/sets, recursive CTEs, indexed SQLite relations | `test_index_against_independent_scan`; algorithm/database documentation | Verified |
+| G06 | Package, entry points and no launch on import | `pyproject.toml`, `uv.lock`, installed `search-engine` script | `test_api_import_has_no_storage_side_effect`; locked non-editable install and CLI E2E | Verified |
+| G07 | Public typing, mypy, Ruff lint and formatting | Committed tool configuration | Ruff check: passed; Ruff format check: 50 files passed; mypy: 27 source files passed | Verified |
+| G08 | Validation, meaningful errors, resource ownership and timeouts | Pydantic contracts, `AppError`, UoW, HTTPX timeouts, process lock | API validation tests, crawler safety tests, `test_process_lock_is_released_after_worker_failure` | Verified |
+| G09 | Unit/integration/E2E, fixtures, rollback, recovery and genuine regressions | pytest/Hypothesis and temporary real SQLite | 62 passed plus explicit Chromium test passed; cancellation/restart/rollback failure injection | Verified |
+| G10 | Logging and meaningful operation/activity history without secrets | `logging`, persistent operation/activity stores | API activity tests, FIFO/recovery tests; worker failure-injection tests | Verified |
+| G11 | Reproducible profiler measurement and evidence-based optimization | cProfile benchmark and `benchmarks/results.txt` | 2.012/3.490/6.201 ms per search at 10/100/500 documents; measured scope-query correction documented | Verified |
+| G12 | Git branch, meaningful commits, reviewed PR, tag and automated cross-platform checks | Existing feature branch and `.github/workflows/checks.yml` | GitHub authenticated; public repository confirmed; local checks passed | PR, hosted CI and final tag pending |
+| G13 | Instructor demonstration and key invariant | `docs/development/demo.md`, architecture/algorithm diagrams | Demonstration covers cross-interface data, error, restart, checks and rollback/cancellation tests | Verified |
+| G14 | README, secret-free example, demo, profiling, bug account and submission materials | `README.md`, `.env.example`, `demo/`, `benchmarks/`, development docs | Documentation built with MkDocs strict mode; repository URL confirmed | Release tag pending |
+| E01 | Scope-specific BM25 | `SearchService`, `domain/text.py::bm25` | `test_bm25_reference`, `test_scoped_bm25_uses_all_scoped_documents` | Verified |
+| E02 | Exact normalized positional phrases | Positional postings and `phrase_matches` | `test_repeated_phrase`, `test_phrase_and_ties`, property oracle | Verified |
+| E04 | Highlighted snippets and full viewer | Original code-point spans, browser UTF-16 conversion | Snippet oracle and real Chromium Unicode viewer test | Verified |
+| E06 | Bounded safe crawling, refresh and live search | `infrastructure/crawler.py`, `application/worker.py`, web stores | Robots/SSRF/size tests, refresh rollback/404/redirect/membership tests, live-search integration | Verified |
+| Extension | Optional grounded RouterAI answers with safe citations | `application/answers.py`, `infrastructure/llm.py` | `test_answers.py`, `test_offline.py`; real synthetic smoke recorded in `routerai.md` | Verified |
+| Exclusions | No OCR, embeddings, morphology, query cache, ORM or Docker | Explicit lexical/SQLite implementation | Blank PDF rejection and configuration/code review | Verified |
 
-| Web hierarchy / exclusions | `application/web.py` | `test_crawler_worker.py`: inherited landing page, exclude/re-add | Implemented |
-| HTTPS / robots / bounds | `infrastructure/crawler.py` | URL boundary, robots denial, private DNS tests; public example.com fetch | Implemented; redirect/size edge audit pending |
-| FIFO / cancellation / recovery | `application/worker.py`, `operations.py` | cancel-before-publish, FIFO, interrupted recovery, rebuild tests | Implemented |
-| Refresh atomicity | `worker.py`, `web.py` | second-section failure rolls back whole website; temporary failures retain text; 410 removes text only | Implemented |
-| Live search | `worker.py`, `/search/live` | refresh then retrieve test | Implemented; AI controlled integration pending |
-| Real browser | `test_browser.py` | Chromium create/search/Unicode viewer/rebuild | Passed |
+## Current verification evidence
+
+- Locked non-editable suite: **62 passed, 1 skipped**; the skip is the explicitly gated Chromium test.
+- Real Chromium run with `RUN_BROWSER_TESTS=1`: **1 passed**.
+- Ruff lint and formatting: passed for `src`, `tests`, `scripts`, and `benchmarks`.
+- mypy: passed for 27 source files.
+- MkDocs strict build: passed; generated reference documentation comes from installed source.
+- RouterAI `openai/gpt-6.1-terra` reviews: M1 0.7469 RUB and M2 0.9202 RUB; findings resolved with regression tests. Details are in `routerai.md`.

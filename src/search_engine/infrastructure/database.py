@@ -1,10 +1,13 @@
 """SQLite connections, migrations and transaction ownership."""
 
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Self
+
+from filelock import FileLock
 
 
 def utcnow() -> str:
@@ -18,15 +21,31 @@ class Database:
         self.busy_timeout_ms = busy_timeout_ms
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as connection:
+        with (
+            FileLock(str(path) + ".migration.lock", timeout=5),
+            closing(self.connect()) as connection,
+        ):
             connection.execute("PRAGMA journal_mode=WAL")
             exists = connection.execute(
                 "SELECT 1 FROM sqlite_master WHERE name='system_schema_migrations'"
             ).fetchone()
-            if not exists:
-                connection.executescript(
-                    Path(__file__).with_name("migrations").joinpath("001_initial.sql").read_text()
-                )
+            applied = (
+                {
+                    row[0]
+                    for row in connection.execute("SELECT version FROM system_schema_migrations")
+                }
+                if exists
+                else set()
+            )
+            for migration in sorted(Path(__file__).with_name("migrations").glob("*.sql")):
+                version = int(migration.name.split("_")[0])
+                if version not in applied:
+                    script = migration.read_text()
+                    connection.executescript(
+                        "BEGIN IMMEDIATE;\n"
+                        + script
+                        + f"\nINSERT OR IGNORE INTO system_schema_migrations VALUES({version},strftime('%Y-%m-%dT%H:%M:%fZ','now'));\nCOMMIT;"
+                    )
 
     def connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=self.busy_timeout_ms / 1000)

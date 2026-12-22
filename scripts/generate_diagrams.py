@@ -4,6 +4,8 @@ import html
 import sqlite3
 from pathlib import Path
 
+from diagram_style import themed_svg
+
 
 def main():
     root = Path(__file__).resolve().parents[1]
@@ -50,7 +52,7 @@ def main():
                 f'<text x="{x + 12}" y="{y + 290 + line * 17}" font-size="10">{html.escape(label)}</text>'
             )
     svg.append("</g></svg>")
-    (root / "docs/assets/diagrams/schema.svg").write_text("\n".join(svg))
+    (root / "docs/assets/diagrams/schema.svg").write_text(themed_svg("\n".join(svg)))
 
 
 if __name__ == "__main__":

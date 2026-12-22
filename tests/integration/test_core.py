@@ -1,3 +1,5 @@
+from contextlib import closing
+
 import pytest
 from hypothesis import HealthCheck, given
 from hypothesis import settings as hypothesis_settings
@@ -28,10 +30,8 @@ def test_crud_persistence_rebuild(services):
     assert ids(search, "python") == [a["id"]]
     docs.delete(a["id"])
     assert ids(search, "python") == []
-    assert (
-        Database(db.path).connect().execute("SELECT COUNT(*) FROM content_documents").fetchone()[0]
-        == 1
-    )
+    with closing(Database(db.path).connect()) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM content_documents").fetchone()[0] == 1
     assert docs.save("C", "new")["id"] > b["id"]
 
 
@@ -71,7 +71,7 @@ def test_scope_and_deletion(services):
 
 def test_schema_and_indexes(services):
     db = services[-1]
-    with db.connect() as c:
+    with closing(db.connect()) as c:
         tables = c.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
         ).fetchall()
@@ -109,3 +109,45 @@ def test_index_against_independent_scan(services, corpus, terms, mode):
         if matches:
             expected.add(doc["id"])
     assert set(ids(search, " ".join(terms), mode)) == expected
+
+
+def test_scoped_bm25_uses_all_scoped_documents(services):
+    import math
+
+    docs, search, collections, _, _ = services
+    first = docs.save("A", "apple")
+    second = docs.save("B", "banana")
+    docs.save("Outside", "apple apple apple apple")
+    group = collections.create("Scope", "local")
+    for doc in [first, second]:
+        collections.document(group["id"], doc["id"])
+    result = search.search(SearchQuery("apple apple", collections=(group["id"],)))
+    assert len(result["items"]) == 1
+    assert math.isclose(result["items"][0]["score"], math.log(2))
+
+
+def test_invalid_unicode_is_rejected(services):
+    with pytest.raises(AppError, match="valid Unicode"):
+        services[0].save("bad", "\ud800")
+
+
+def test_distinct_uploads_and_wal_snapshot(services):
+    docs, search, *_, database = services
+    first = docs.save("Same", "identical words")
+    with SQLiteUnitOfWork(database, False) as snapshot:
+        before = snapshot.connection.execute("SELECT COUNT(*) FROM content_documents").fetchone()[0]
+        second = docs.save("Same", "identical words")
+        assert second["id"] != first["id"]
+        assert (
+            snapshot.connection.execute("SELECT COUNT(*) FROM content_documents").fetchone()[0]
+            == before
+        )
+    assert len(ids(search, "identical")) == 2
+    docs.delete(first["id"])
+    assert ids(search, "identical") == [second["id"]]
+
+
+def test_mutation_lock_rejects_index_changes(services):
+    docs = services[0]
+    with docs.mutation_lock, pytest.raises(AppError, match="rebuild"):
+        docs.save("A", "text")
