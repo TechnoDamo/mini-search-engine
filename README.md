@@ -30,6 +30,24 @@ source .venv/bin/activate
 search-engine uninstall    # remove database, .env, lock files and caches
 ```
 
+## Server
+
+```sh
+# Start
+cd mini-search-engine
+source .venv/bin/activate
+search-engine serve
+
+# Stop
+# press Ctrl+C in the terminal where serve is running
+
+# Restart after uninstall
+cd mini-search-engine
+source .venv/bin/activate
+search-engine setup --seed
+search-engine serve
+```
+
 ## Test corpus
 
 Run with the server running:
