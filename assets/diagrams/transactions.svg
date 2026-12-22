@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="570" viewBox="0 0 1400 570"><style>svg{max-width:100%;height:auto}@media(prefers-color-scheme:dark){text{fill:#e5eaf2}rect[fill="#f8fafc"]{fill:#111820}rect[fill="#e1edff"]{fill:#1b3557}rect[fill="#e0f3e9"]{fill:#173c32}rect[fill="#fff0d4"]{fill:#44361d}rect[fill="#eee5ff"]{fill:#34264e}rect[fill="#ffe4ea"]{fill:#452736}rect[fill="#e6edf2"]{fill:#253440}}</style><title>Consistency, snippets and failure boundaries</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">Consistency, snippets and failure boundaries</text>
+<rect x="25" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="97" font-size="16" font-weight="600">WAL readers</text><line x1="25" y1="110" x2="445" y2="110" stroke="#8ca1b9"/>
+<text x="39" y="133" font-size="12">BEGIN one read snapshot</text>
+<text x="39" y="150" font-size="12">Scope + statistics + postings + text</text>
+<text x="39" y="167" font-size="12">Release before AI and activity writes</text>
+<rect x="485" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="97" font-size="16" font-weight="600">Document replacement</text><line x1="485" y1="110" x2="905" y2="110" stroke="#8ca1b9"/>
+<text x="499" y="133" font-size="12">Tokenize outside transaction</text>
+<text x="499" y="150" font-size="12">BEGIN IMMEDIATE → replace text/postings</text>
+<text x="499" y="167" font-size="12">Mutation audit in same transaction</text>
+<text x="499" y="184" font-size="12">Exception rolls back all changes</text>
+<rect x="945" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="97" font-size="16" font-weight="600">Website publication</text><line x1="945" y1="110" x2="1365" y2="110" stroke="#8ca1b9"/>
+<text x="959" y="133" font-size="12">Download / parse outside transaction</text>
+<text x="959" y="150" font-size="12">Group sources by hostname</text>
+<text x="959" y="167" font-size="12">One atomic commit per website</text>
+<text x="959" y="184" font-size="12">Earlier websites survive later failure</text>
+<rect x="25" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="337" font-size="16" font-weight="600">Cancellation</text><line x1="25" y1="350" x2="445" y2="350" stroke="#8ca1b9"/>
+<text x="39" y="373" font-size="12">Status and content checked in one write</text>
+<text x="39" y="390" font-size="12">Cancelling first → no final publication</text>
+<text x="39" y="407" font-size="12">Completion first → reject cancellation</text>
+<rect x="485" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="337" font-size="16" font-weight="600">Snippet selection</text><line x1="485" y1="350" x2="905" y2="350" stroke="#8ca1b9"/>
+<text x="499" y="373" font-size="12">Prefer complete phrase</text>
+<text x="499" y="390" font-size="12">Then distinct terms / occurrence count</text>
+<text x="499" y="407" font-size="12">Then earliest original-text window</text>
+<text x="499" y="424" font-size="12">Return spans, never generated HTML</text>
+<rect x="945" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="337" font-size="16" font-weight="600">Lexical RAG</text><line x1="945" y1="350" x2="1365" y2="350" stroke="#8ca1b9"/>
+<text x="959" y="373" font-size="12">Full ranking → bounded top-K excerpts</text>
+<text x="959" y="390" font-size="12">Untrusted document text in provider input</text>
+<text x="959" y="407" font-size="12">Validate citations against supplied IDs</text>
+<text x="959" y="424" font-size="12">Failure preserves ordinary search</text>
+</g></svg>
