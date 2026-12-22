@@ -9,12 +9,13 @@ provider = "routerai"
 interface = "openai"
 api_key_env = "ROUTERAI_API_KEY"
 base_url = "https://routerai.ru/api/v1"
-model = ""
+model = "deepseek/deepseek-v4.1-flash-1214"
 timeout = 30
 top_k = 10
 max_context_tokens = 12000
 min_bm25_score = 0
 system_prompt_path = ""
 [llm.parameters]
+response_format = { type = "json_object" }
 temperature = 0.2
 max_tokens = 1024
