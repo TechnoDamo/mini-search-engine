@@ -53,6 +53,9 @@ async function api(path, options = {}) {
 function showError(error) {
   $("message").textContent = error.message;
 }
+function showMessage(text) {
+  $("message").textContent = text;
+}
 function highlighted(container, text, spans) {
   const characters = Array.from(text);
   let position = 0;
@@ -73,63 +76,143 @@ function highlighted(container, text, spans) {
 async function refreshDocuments() {
   const data = await api("/documents");
   $("document-list").replaceChildren();
+  if (!data.items.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No documents yet. Add text or upload a TXT, PDF or DOCX file.";
+    $("document-list").append(empty);
+    return;
+  }
   for (const doc of data.items) {
     const row = document.createElement("article");
+    row.className = "doc-row";
     const link = document.createElement("a");
+    link.className = "doc-link";
     link.href = viewerUrl(doc.id);
-    link.textContent = `${doc.title} (${doc.format})`;
+    link.textContent = doc.title;
     link.onclick = (event) => {
       event.preventDefault();
       openDocument(doc.id);
     };
-    const remove = document.createElement("button");
-    remove.textContent = "Delete";
-    remove.onclick = async () => {
-      if (confirm(`Delete ${doc.title} globally from all collections?`)) {
-        try {
-          await api(`/documents/${doc.id}`, { method: "DELETE" });
-          await refreshDocuments();
-        } catch (e) {
-          showError(e);
-        }
-      }
-    };
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.onclick = async () => {
-      try {
-        const title = prompt("Title", doc.title);
-        if (title === null) return;
-        const text = prompt("Text", doc.text);
-        if (text === null) return;
-        await api(`/documents/${doc.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, text }),
-        });
-        await refreshDocuments();
-      } catch (e) {
-        showError(e);
-      }
-    };
+    const meta = document.createElement("span");
+    meta.className = "doc-meta";
+    meta.textContent = `${doc.format} · ${doc.token_count.toLocaleString()} tokens · #${doc.id}`;
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+    const edit = makeButton("Edit", () => openDocumentEditor(doc), "ghost-button");
+    const replace = makeButton(
+      "Replace file",
+      () => replacement.click(),
+      "ghost-button",
+    );
+    const remove = makeButton("Delete", () => deleteDocument(doc), "danger-button");
     const replacement = document.createElement("input");
     replacement.type = "file";
     replacement.accept = ".txt,.pdf,.docx";
-    replacement.title = "Replace document";
+    replacement.hidden = true;
     replacement.onchange = async () => {
       try {
         if (!replacement.files.length) return;
         const body = new FormData();
         body.append("file", replacement.files[0]);
         await api(`/documents/${doc.id}/replace`, { method: "POST", body });
+        showMessage("Document file replaced");
         await refreshDocuments();
       } catch (error) {
         showError(error);
       }
     };
-    row.append(link, " ", edit, " ", remove, replacement);
+    actions.append(edit, replace, remove, replacement);
+    row.append(link, meta, actions);
     $("document-list").append(row);
   }
+}
+
+async function deleteDocument(doc) {
+  if (!confirm(`Delete “${doc.title}” globally from all collections?`)) return;
+  try {
+    await api(`/documents/${doc.id}`, { method: "DELETE" });
+    showMessage("Document deleted");
+    await refreshDocuments();
+  } catch (error) {
+    showError(error);
+  }
+}
+
+function openDocumentEditor(doc) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "editor-dialog";
+  const form = document.createElement("form");
+  const head = document.createElement("div");
+  head.className = "dialog-head";
+  const kicker = document.createElement("span");
+  kicker.className = "eyebrow";
+  kicker.textContent = `${doc.format} document · #${doc.id}`;
+  const heading = document.createElement("h3");
+  heading.textContent = "Edit document";
+  const description = document.createElement("p");
+  description.className = "dialog-description";
+  description.textContent =
+    "Update the title or text. Search postings, token counts and history update atomically.";
+  head.append(kicker, heading, description);
+
+  const titleField = document.createElement("label");
+  titleField.className = "field";
+  titleField.append("Title");
+  const title = document.createElement("input");
+  title.id = "editor-title";
+  title.value = doc.title;
+  title.required = true;
+  title.autocomplete = "off";
+  titleField.append(title);
+
+  const textField = document.createElement("label");
+  textField.className = "field";
+  textField.append("Document text");
+  const text = document.createElement("textarea");
+  text.id = "editor-text";
+  text.value = doc.text;
+  text.required = true;
+  textField.append(text);
+
+  const actions = document.createElement("div");
+  actions.className = "dialog-actions";
+  const cancel = makeButton(
+    "Cancel",
+    () => dialog.close(),
+    "ghost-button",
+  );
+  cancel.type = "button";
+  const save = makeButton("Save changes", () => {}, "primary-button");
+  save.id = "editor-save";
+  save.type = "submit";
+  save.onclick = null;
+  actions.append(cancel, save);
+
+  form.append(head, titleField, textField, actions);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    try {
+      await api(`/documents/${doc.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title.value, text: text.value }),
+      });
+      dialog.close();
+      showMessage("Document updated");
+      await refreshDocuments();
+    } catch (error) {
+      showError(error);
+      save.disabled = false;
+    }
+  };
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.showModal();
+  title.focus();
+  title.select();
 }
 async function openDocument(id) {
   try {
@@ -249,11 +332,168 @@ $("collection-form").onsubmit = async (event) => {
 async function refreshCollections() {
   const data = await api("/collections");
   $("collection-list").replaceChildren();
+  if (!data.items.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No collections yet. Create one to group local and web content.";
+    $("collection-list").append(empty);
+    return;
+  }
   for (const item of data.items) {
     const row = document.createElement("article");
-    row.textContent = `${item.name} (${item.type})`;
+    row.className = "collection-row";
+    const summary = document.createElement("div");
+    summary.className = "row-summary";
+    const title = document.createElement("strong");
+    title.textContent = item.name;
+    const meta = document.createElement("span");
+    meta.className = "doc-meta";
+    meta.textContent = `${item.type} collection · #${item.id}`;
+    summary.append(title, meta);
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+    actions.append(
+      makeButton("Edit collection", () => openCollectionEditor(item), "ghost-button"),
+      makeButton(
+        "Members",
+        async () => {
+          const value = await api(`/collections/${item.id}/documents`);
+          showMessage(`Document IDs: ${value.document_ids.join(", ") || "none"}`);
+        },
+        "ghost-button",
+      ),
+      makeButton(
+        "Add document",
+        async () => {
+          const id = await chooseItem("/documents", "Choose a local document");
+          if (id)
+            await api(`/collections/${item.id}/documents/${Number(id)}`, {
+              method: "PUT",
+            });
+        },
+        "ghost-button",
+      ),
+      makeButton(
+        "Remove document",
+        async () => {
+          const id = await chooseItem("/documents", "Choose a local document");
+          if (id)
+            await api(`/collections/${item.id}/documents/${Number(id)}`, {
+              method: "DELETE",
+            });
+        },
+        "ghost-button",
+      ),
+      makeButton(
+        "Add web resource",
+        async () => {
+          const id = await chooseItem("/web-resources", "Choose a web resource");
+          if (id)
+            await api(`/collections/${item.id}/web-resources/${Number(id)}`, {
+              method: "PUT",
+            });
+        },
+        "ghost-button",
+      ),
+      makeButton(
+        "Exclude web resource",
+        async () => {
+          const id = await chooseItem("/web-resources", "Choose a web resource");
+          if (id)
+            await api(`/collections/${item.id}/web-resources/${Number(id)}`, {
+              method: "DELETE",
+            });
+        },
+        "ghost-button",
+      ),
+      makeButton(
+        "Delete collection",
+        async () => {
+          const impact = await api(`/collections/${item.id}/impact`);
+          const choice = await chooseCollectionDeletion(impact);
+          if (!choice) return;
+          await api(
+            `/collections/${item.id}?exclusive=${choice.exclusive}&shared=${choice.shared}&confirm=${choice.confirm}`,
+            { method: "DELETE" },
+          );
+          await refreshCollections();
+          await refreshDocuments();
+        },
+        "danger-button",
+      ),
+    );
+    row.append(summary, actions);
     $("collection-list").append(row);
   }
+}
+
+function openCollectionEditor(item) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "editor-dialog compact-dialog";
+  const form = document.createElement("form");
+  const head = document.createElement("div");
+  head.className = "dialog-head";
+  const kicker = document.createElement("span");
+  kicker.className = "eyebrow";
+  kicker.textContent = `Collection #${item.id}`;
+  const heading = document.createElement("h3");
+  heading.textContent = "Edit collection";
+  head.append(kicker, heading);
+
+  const nameField = document.createElement("label");
+  nameField.className = "field";
+  nameField.append("Name");
+  const name = document.createElement("input");
+  name.id = "collection-editor-name";
+  name.value = item.name;
+  name.required = true;
+  nameField.append(name);
+
+  const typeField = document.createElement("label");
+  typeField.className = "field";
+  typeField.append("Type");
+  const type = document.createElement("select");
+  type.id = "collection-editor-type";
+  for (const value of ["mixed", "local", "web"]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    option.selected = value === item.type;
+    type.append(option);
+  }
+  typeField.append(type);
+
+  const actions = document.createElement("div");
+  actions.className = "dialog-actions";
+  const cancel = makeButton("Cancel", () => dialog.close(), "ghost-button");
+  const save = makeButton("Save changes", () => {}, "primary-button");
+  save.type = "submit";
+  save.onclick = null;
+  actions.append(cancel, save);
+  form.append(head, nameField, typeField, actions);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    try {
+      await api(`/collections/${item.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.value, type: type.value }),
+      });
+      dialog.close();
+      showMessage("Collection updated");
+      await refreshCollections();
+    } catch (error) {
+      showError(error);
+      save.disabled = false;
+    }
+  };
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.showModal();
+  name.focus();
+  name.select();
 }
 async function refreshActivity() {
   const data = await api("/activities");
@@ -267,11 +507,17 @@ async function refreshActivity() {
 $("activity-refresh").onclick = () => refreshActivity().catch(showError);
 refreshDocuments().catch(showError);
 refreshCollections().catch(showError);
-function action(label, handler) {
+function makeButton(label, handler, className = "") {
   const button = document.createElement("button");
+  button.type = "button";
   button.textContent = label;
+  if (className) button.className = className;
   button.onclick = () => Promise.resolve(handler()).catch(showError);
   return button;
+}
+
+function action(label, handler) {
+  return makeButton(label, handler);
 }
 async function refreshWeb() {
   const data = await api("/web-resources");
@@ -369,68 +615,6 @@ $("activity-clear").onclick = async () => {
     }
   } catch (e) {
     showError(e);
-  }
-};
-const originalRefreshCollections = refreshCollections;
-refreshCollections = async () => {
-  await originalRefreshCollections();
-  const data = await api("/collections");
-  for (const [index, item] of data.items.entries()) {
-    const row = $("collection-list").children[index];
-    row.append(
-      action("Edit collection", async () => {
-        const name = prompt("Collection name", item.name);
-        if (name === null) return;
-        const type = prompt("Type: local, web or mixed", item.type);
-        if (type === null) return;
-        await api(`/collections/${item.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, type }),
-        });
-        await refreshCollections();
-      }),
-      action("Members", async () => {
-        const value = await api(`/collections/${item.id}/documents`);
-        $("message").textContent =
-          `Document IDs: ${value.document_ids.join(", ")}`;
-      }),
-      action("Add document", async () => {
-        const id = await chooseItem("/documents", "Choose a local document");
-        if (id)
-          await api(`/collections/${item.id}/documents/${Number(id)}`, {
-            method: "PUT",
-          });
-      }),
-      action("Remove document", async () => {
-        const id = await chooseItem("/documents", "Choose a local document");
-        if (id)
-          await api(`/collections/${item.id}/documents/${Number(id)}`, {
-            method: "DELETE",
-          });
-      }),
-      action("Add web resource", async () => {
-        const id = await chooseItem("/web-resources", "Choose a web resource");
-        if (id)
-          await api(`/collections/${item.id}/web-resources/${Number(id)}`, {
-            method: "PUT",
-          });
-      }),
-      action("Exclude web resource", async () => {
-        const id = await chooseItem("/web-resources", "Choose a web resource");
-        if (id)
-          await api(`/collections/${item.id}/web-resources/${Number(id)}`, {
-            method: "DELETE",
-          });
-      }),
-      action("Delete collection", async () => {
-        const impact = await api(`/collections/${item.id}/impact`);
-        const choice = await chooseCollectionDeletion(impact);
-        if (!choice) return;
-        await api(`/collections/${item.id}?exclusive=${choice.exclusive}&shared=${choice.shared}&confirm=${choice.confirm}`, {method: "DELETE"});
-        await refreshCollections(); await refreshDocuments();
-      }),
-    );
   }
 };
 refreshWeb().catch(showError);

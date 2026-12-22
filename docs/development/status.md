@@ -13,7 +13,7 @@ Current local checks: **63 passed, 1 skipped** for tracked tests; Ruff lint/form
 | Check | Actual result |
 | --- | --- |
 | Locked non-editable install and offline suite | `uv sync --frozen --no-editable`; **62 passed, 1 skipped** (explicit browser gate) |
-| Real browser | `RUN_BROWSER_TESTS=1` Chromium E2E: **1 passed**, including Unicode highlighting, worker, collections and pagination |
+| Real browser | `RUN_BROWSER_TESTS=1` Chromium E2E: **1 passed**, including Unicode highlighting, modal document and collection editing, worker, pagination and shared viewer |
 | Ruff | Lint passed; format check passed for 50 files across `src`, `tests`, `scripts`, `benchmarks` |
 | mypy | Passed for 27 source files |
 | Documentation | `mkdocs build --strict` passed, including generated source reference and editable SVG diagrams |

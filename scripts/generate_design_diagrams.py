@@ -59,58 +59,55 @@ def repository():
         if name in tracked
     ]
 
-    def atom(x, y, width, height, name, accent, size=15):
+    def atom(x, y, width, height, name, accent, size=20):
         return (
-            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" fill="#ffffff" stroke="{accent}" stroke-opacity=".22" stroke-width="1.5"/>'
-            f'<rect x="{x + 14}" y="{y + height / 2 - 6}" width="12" height="12" rx="4" fill="{accent}"/>'
-            f'<text x="{x + 34}" y="{y + height / 2 + size * 0.35}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{size}" font-weight="550" fill="#182238">{escape(name)}</text>'
+            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="16" fill="#ffffff" stroke="{accent}" stroke-opacity=".24" stroke-width="1.8"/>'
+            f'<rect x="{x + 15}" y="{y + height / 2 - 6}" width="12" height="12" rx="4" fill="{accent}"/>'
+            f'<text x="{x + 36}" y="{y + height / 2 + size * 0.35}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{size}" font-weight="600" fill="#17213a">{escape(name)}</text>'
         )
 
     def folder(x, y, size, title, subtitle, accent, tint):
         return (
-            f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="30" fill="{tint}" stroke="{accent}" stroke-width="2.5"/>'
-            f'<rect x="{x + 24}" y="{y + 22}" width="44" height="6" rx="3" fill="{accent}"/>'
-            f'<text x="{x + 24}" y="{y + 58}" font-size="25" font-weight="750" fill="#15203a">{escape(title)}</text>'
-            f'<text x="{x + 24}" y="{y + 80}" font-size="13" font-weight="550" fill="#65738c">{escape(subtitle)}</text>'
+            f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="34" fill="{tint}" stroke="{accent}" stroke-width="3"/>'
+            f'<rect x="{x + 26}" y="{y + 24}" width="52" height="7" rx="4" fill="{accent}"/>'
+            f'<text x="{x + 26}" y="{y + 68}" font-size="31" font-weight="800" letter-spacing="-0.7" fill="#101a30">{escape(title)}</text>'
+            f'<text x="{x + 26}" y="{y + 94}" font-size="16" font-weight="600" fill="#5d6b85">{escape(subtitle)}</text>'
         )
 
-    def file_names(prefix, nested=False):
+    def file_names(prefix):
         prefix_path = Path(prefix)
-        result = []
-        for path in files:
-            if path == prefix_path or prefix_path not in path.parents:
-                continue
-            relative = path.relative_to(prefix_path)
-            if (len(relative.parts) == 1) == (not nested):
-                result.append(relative.name)
-        return sorted(result)
+        return sorted(
+            path.relative_to(prefix_path).name
+            for path in files
+            if path != prefix_path
+            and prefix_path in path.parents
+            and len(path.relative_to(prefix_path).parts) == 1
+        )
 
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="2740" height="2360" viewBox="0 0 2740 2360"><title>Repository squares: packages, subfolders and atomic files</title><rect width="100%" height="100%" fill="#f4f7fc"/><text x="70" y="66" font-size="42" font-weight="800" letter-spacing="-1.2" fill="#101b31">Repository map</text><text x="70" y="101" font-size="18" font-weight="500" fill="#65738c">Every folder is a square, every subfolder lives inside it, and every tracked file is one atomic tile.</text><text x="2670" y="82" text-anchor="end" font-size="17" font-weight="650" fill="#65738c">generated from git ls-files</text>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2600" viewBox="0 0 3000 2600"><title>Repository map: packages, subfolders and atomic files</title><rect width="100%" height="100%" fill="#f3f6fb"/><text x="64" y="71" font-size="50" font-weight="850" letter-spacing="-1.8" fill="#0f1930">Repository map</text><text x="64" y="111" font-size="21" font-weight="550" fill="#5d6b85">Squares are packages and subfolders. Each rounded tile is one tracked atomic file.</text><text x="2934" y="86" text-anchor="end" font-size="19" font-weight="700" fill="#5d6b85">generated from git ls-files</text>'
     ]
 
-    # src/search_engine/ root square and its three top-level modules
     parts.append(
         folder(
-            70,
-            170,
-            1450,
+            55,
+            155,
+            1665,
             "src/search_engine/",
             "application source package · 4 layers + 3 root modules",
             "#4f46e5",
-            "#eef2ff",
+            "#edf0ff",
         )
     )
     for index, name in enumerate(file_names("src/search_engine")):
-        parts.append(atom(880 + index * 194, 194, 180, 58, name, "#4f46e5", 12))
+        parts.append(atom(1010 + index * 215, 178, 202, 64, name, "#4f46e5", 17))
 
-    # domain/
-    x, y = 120, 280
+    x, y = 105, 270
     parts.append(
         folder(
             x,
             y,
-            650,
+            750,
             "domain/",
             f"{len(file_names('src/search_engine/domain'))} atomic files · entities and algorithms",
             "#7c3aed",
@@ -120,247 +117,232 @@ def repository():
     for index, name in enumerate(file_names("src/search_engine/domain")):
         parts.append(
             atom(
-                x + 22 + (index % 2) * 310,
-                y + 98 + (index // 2) * 274,
-                296,
-                256,
+                x + 24 + (index % 2) * 346,
+                y + 105 + (index // 2) * 304,
+                332,
+                290,
                 name,
                 "#7c3aed",
-                20,
+                25,
             )
         )
 
-    # application/
-    x, y = 795, 280
+    x, y = 880, 270
     parts.append(
         folder(
             x,
             y,
-            650,
+            750,
             "application/",
             f"{len(file_names('src/search_engine/application'))} atomic files · use cases and contracts",
             "#2563eb",
-            "#eff6ff",
+            "#edf4ff",
         )
     )
     for index, name in enumerate(file_names("src/search_engine/application")):
         parts.append(
             atom(
-                x + 22 + (index % 2) * 310,
-                y + 98 + (index // 2) * 135,
-                296,
-                122,
+                x + 24 + (index % 2) * 346,
+                y + 105 + (index // 2) * 145,
+                332,
+                132,
                 name,
                 "#2563eb",
-                15,
+                20,
             )
         )
 
-    # infrastructure/ with migrations/ and prompts/ sub-squares
-    x, y = 120, 955
+    x, y = 105, 1045
     infra_files = file_names("src/search_engine/infrastructure")
     parts.append(
         folder(
             x,
             y,
-            650,
+            750,
             "infrastructure/",
             f"{len(infra_files)} direct files · 2 nested squares",
             "#0d9488",
-            "#eefcf9",
+            "#ebfbf7",
         )
     )
     migrations = file_names("src/search_engine/infrastructure/migrations")
     prompts = file_names("src/search_engine/infrastructure/prompts")
     parts.append(
         folder(
-            x + 22,
-            y + 92,
-            258,
+            x + 24,
+            y + 103,
+            320,
             "migrations/",
             f"{len(migrations)} SQL migrations",
             "#0d9488",
-            "#d9fbf4",
+            "#d8f9f1",
         )
     )
     for index, name in enumerate(migrations):
-        parts.append(atom(x + 36, y + 156 + index * 88, 230, 76, name, "#0d9488", 12))
+        parts.append(atom(x + 40, y + 174 + index * 110, 288, 94, name, "#0d9488", 17))
     parts.append(
         folder(
-            x + 294, y + 92, 258, "prompts/", f"{len(prompts)} prompt file", "#0f766e", "#d9fbf4"
+            x + 370,
+            y + 103,
+            320,
+            "prompts/",
+            f"{len(prompts)} prompt file",
+            "#0f766e",
+            "#d8f9f1",
         )
     )
     for name in prompts:
-        parts.append(atom(x + 308, y + 172, 230, 142, name, "#0f766e", 12))
+        parts.append(atom(x + 386, y + 195, 288, 166, name, "#0f766e", 17))
     for index, name in enumerate(infra_files):
         parts.append(
             atom(
-                x + 22 + (index % 3) * 202,
-                y + 372 + (index // 3) * 80,
-                192,
-                70,
+                x + 24 + (index % 3) * 232,
+                y + 440 + (index // 3) * 86,
+                220,
+                74,
                 name,
                 "#0d9488",
-                11.5,
+                15.5,
             )
         )
 
-    # interfaces/ with static/ and static/icons/ nested squares
-    x, y = 795, 955
+    x, y = 880, 1045
     interface_files = file_names("src/search_engine/interfaces")
     parts.append(
         folder(
             x,
             y,
-            650,
+            750,
             "interfaces/",
             f"{len(interface_files)} direct files · static/ contains icons/",
             "#db2777",
-            "#fff1f8",
+            "#fff0f8",
         )
     )
     for index, name in enumerate(interface_files):
-        parts.append(atom(x + 22 + index * 202, y + 92, 192, 66, name, "#db2777", 12))
-    sx, sy, ss = x + 90, y + 170, 470
-    parts.append(folder(sx, sy, ss, "static/", "browser application assets", "#be185d", "#ffe4f1"))
+        parts.append(atom(x + 24 + index * 178, y + 103, 164, 70, name, "#db2777", 16))
+    sx, sy, ss = x + 55, y + 190, 535
+    parts.append(folder(sx, sy, ss, "static/", "browser application assets", "#be185d", "#ffe3f0"))
     for index, name in enumerate(file_names("src/search_engine/interfaces/static")):
-        parts.append(atom(sx + 16, sy + 92 + index * 112, 142, 102, name, "#be185d", 11.5))
-    ix, iy, isize = sx + 170, sy + 92, 260
+        parts.append(atom(sx + 18, sy + 102 + index * 116, 156, 104, name, "#be185d", 15))
+    ix, iy, isize = sx + 190, sy + 96, 325
     parts.append(folder(ix, iy, isize, "icons/", "Lucide SVG icons", "#9d174d", "#fff0f7"))
     icon_files = file_names("src/search_engine/interfaces/static/icons")
     for index, name in enumerate(icon_files):
         parts.append(
             atom(
-                ix + 12 + (index % 2) * 118,
-                iy + 28 + 70 + (index // 2) * 36,
-                112,
-                28,
+                ix + 14 + (index % 2) * 154,
+                iy + 96 + (index // 2) * 52,
+                140,
+                44,
                 name,
                 "#9d174d",
-                9,
+                13,
             )
         )
 
-    # tests/ square with three subfolder squares and one large atomic conftest tile
     parts.append(
         folder(
-            1550,
-            170,
-            1000,
+            1760,
+            155,
+            1165,
             "tests/",
-            "15 tracked files · 3 package squares + shared fixtures",
+            "unit, integration and end-to-end verification",
             "#d97706",
-            "#fff8eb",
+            "#fff7e8",
         )
     )
     for name in file_names("tests"):
         parts.append(
-            f'<rect x="1560" y="206" width="200" height="30" rx="10" fill="#fff" stroke="#d97706" stroke-opacity=".25"/>'
-            f'<rect x="1575" y="218" width="8" height="8" rx="3" fill="#d97706"/>'
-            f'<text x="1591" y="226" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="650" fill="#182238">{escape(name)}</text>'
+            f'<rect x="1795" y="185" width="238" height="40" rx="12" fill="#fff" stroke="#d97706" stroke-opacity=".28"/>'
+            f'<rect x="1812" y="199" width="10" height="10" rx="3" fill="#d97706"/>'
+            f'<text x="1832" y="211" font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700" fill="#17213a">{escape(name)}</text>'
         )
     test_groups = [
-        ("e2e/", 40, 285, "#d97706", "#fff3d4", "test_api · browser · cli", 1),
-        (
-            "integration/",
-            490,
-            285,
-            "#ca8a04",
-            "#fef9df",
-            "core · crawler · formats · operations",
-            2,
-        ),
-        ("unit/", 40, 715, "#b45309", "#fff2e0", "answers · config · identity · text", 2),
+        ("e2e/", 35, 260, "#d97706", "#fff1cf"),
+        ("integration/", 625, 260, "#ca8a04", "#fef7d9"),
+        ("unit/", 35, 795, "#b45309", "#ffefdb"),
     ]
-    for title, offset_x, offset_y, accent, tint, subtitle, columns in test_groups:
-        tx, ty = 1550 + offset_x, offset_y
-        group_dir = f"tests/{title.rstrip('/')}"
-        names = file_names(group_dir)
-        parts.append(folder(tx, ty, 430, title, f"{len(names)} test files", accent, tint))
-        inner_width = 386 if columns == 1 else 187
-        tile_height = 98 if columns == 1 else 68
+    for title, offset_x, offset_y, accent, tint in test_groups:
+        tx, ty = 1760 + offset_x, offset_y
+        names = file_names(f"tests/{title.rstrip('/')}")
+        parts.append(folder(tx, ty, 505, title, f"{len(names)} test files", accent, tint))
         for index, name in enumerate(names):
-            parts.append(
-                atom(
-                    tx + 22 + (index % columns) * (inner_width + 12),
-                    ty + 92 + (index // columns) * (tile_height + 12),
-                    inner_width,
-                    tile_height,
-                    name,
-                    accent,
-                    10.5 if columns == 2 else 12,
-                )
-            )
-    # conftest.py shown as a large atomic file square rather than a folder
-    cx, cy = 1550 + 490, 715
+            parts.append(atom(tx + 22, ty + 108 + index * 64, 460, 54, name, accent, 17))
+    cx, cy = 1760 + 625, 795
     parts.extend(
         [
-            f'<rect x="{cx}" y="{cy}" width="430" height="430" rx="30" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="10 9"/>',
-            f'<rect x="{cx + 131}" y="{cy + 118}" width="168" height="168" rx="42" fill="#fff1cc" stroke="#f59e0b" stroke-width="2"/>',
-            f'<rect x="{cx + 196}" y="{cy + 184}" width="38" height="38" rx="12" fill="#f59e0b"/>',
-            f'<text x="{cx + 215}" y="{cy + 338}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="26" font-weight="700" fill="#182238">conftest.py</text>',
-            f'<text x="{cx + 215}" y="{cy + 368}" text-anchor="middle" font-size="14" fill="#65738c">shared pytest fixtures · atomic file</text>',
+            f'<rect x="{cx}" y="{cy}" width="505" height="505" rx="34" fill="#ffffff" stroke="#f59e0b" stroke-width="3" stroke-dasharray="12 10"/>',
+            f'<rect x="{cx + 144}" y="{cy + 128}" width="216" height="216" rx="52" fill="#fff0c7" stroke="#f59e0b" stroke-width="2.5"/>',
+            f'<rect x="{cx + 227}" y="{cy + 211}" width="50" height="50" rx="15" fill="#f59e0b"/>',
+            f'<text x="{cx + 252}" y="{cy + 412}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="32" font-weight="800" fill="#17213a">conftest.py</text>',
+            f'<text x="{cx + 252}" y="{cy + 447}" text-anchor="middle" font-size="17" font-weight="600" fill="#5d6b85">shared pytest fixtures · atomic file</text>',
         ]
     )
 
-    # project root files panel
     parts.extend(
         [
-            '<rect x="1550" y="1210" width="1000" height="360" rx="30" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/>',
-            '<rect x="1574" y="1232" width="44" height="6" rx="3" fill="#475569"/>',
-            '<text x="1574" y="1268" font-size="25" font-weight="750" fill="#15203a">project root</text>',
-            '<text x="1574" y="1290" font-size="13" font-weight="550" fill="#65738c">configuration, lockfile and repository metadata</text>',
+            '<rect x="1760" y="1355" width="1165" height="380" rx="34" fill="#eef2f7" stroke="#475569" stroke-width="3"/>',
+            '<rect x="1786" y="1379" width="52" height="7" rx="4" fill="#475569"/>',
+            '<text x="1786" y="1423" font-size="31" font-weight="800" fill="#101a30">project root</text>',
+            '<text x="1786" y="1449" font-size="16" font-weight="600" fill="#5d6b85">configuration, lockfile and repository metadata</text>',
         ]
     )
     for index, name in enumerate(root_names):
         parts.append(
-            atom(1574 + (index % 4) * 241, 1302 + (index // 4) * 128, 223, 112, name, "#64748b", 13)
+            atom(
+                1786 + (index % 4) * 280,
+                1474 + (index // 4) * 132,
+                258,
+                114,
+                name,
+                "#64748b",
+                18,
+            )
         )
 
-    # tooling folders as large squares
     tooling = [
-        ("scripts/", "SVG generators, profiler and smoke test", "#2563eb", "#eff6ff", 63),
-        ("benchmarks/", "search profiling and measurements", "#0d9488", "#effcf9", 728),
-        ("demo/", "sample local text documents", "#db2777", "#fff1f8", 1393),
-        (".github/", "continuous integration", "#7c3aed", "#f4f0ff", 2058),
+        ("scripts/", "SVG generators, profiler and smoke test", "#2563eb", "#edf4ff", 55),
+        ("benchmarks/", "search profiling and measurements", "#0d9488", "#ebfbf7", 775),
+        ("demo/", "sample local text documents", "#db2777", "#fff0f8", 1495),
+        (".github/", "continuous integration", "#7c3aed", "#f5f0ff", 2215),
     ]
     for title, subtitle, accent, tint, tx in tooling:
         names = file_names(title.rstrip("/"))
         parts.append(
-            folder(tx, 1680, 620, title, f"{len(names)} direct files · {subtitle}", accent, tint)
+            folder(tx, 1840, 700, title, f"{len(names)} direct files · {subtitle}", accent, tint)
         )
         if title == ".github/":
             workflow_names = file_names(".github/workflows")
-            wx, wy = tx + 70, 1776
+            wx, wy = tx + 80, 1950
             parts.append(
                 folder(
                     wx,
                     wy,
-                    480,
+                    540,
                     "workflows/",
                     f"{len(workflow_names)} workflow file",
                     accent,
-                    "#ece5ff",
+                    "#ece7ff",
                 )
             )
             for index, name in enumerate(workflow_names):
-                parts.append(atom(wx + 30, wy + 122 + index * 100, 420, 84, name, accent, 18))
+                parts.append(atom(wx + 30, wy + 120 + index * 120, 480, 100, name, accent, 23))
         else:
             count = len(names)
-            tile_height = min(140, (410 - (count - 1) * 14) // max(count, 1))
+            tile_height = min(150, (520 - (count - 1) * 12) // max(count, 1))
             for index, name in enumerate(names):
                 parts.append(
                     atom(
                         tx + 30,
-                        1788 + index * (tile_height + 14),
-                        560,
+                        1950 + index * (tile_height + 12),
+                        640,
                         tile_height,
                         name,
                         accent,
-                        18,
+                        20,
                     )
                 )
-
     parts.append("</svg>")
     (OUT / "repository.svg").write_text(themed_svg("\n".join(parts)))
 

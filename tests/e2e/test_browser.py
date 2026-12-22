@@ -58,6 +58,13 @@ def test_browser_document_search_and_worker(tmp_path):
             page.locator("#text").fill("😀 Python testing café")
             page.locator("#add-form button").click()
             page.locator("#document-list a").filter(has_text="Unicode example").wait_for()
+            page.locator("#document-list .doc-row").filter(has_text="Unicode example").get_by_role(
+                "button", name="Edit", exact=True
+            ).click()
+            page.locator("#editor-title").fill("Unicode example edited")
+            page.locator("#editor-text").fill("😀 Python testing café revised")
+            page.locator("#editor-save").click()
+            page.locator("#document-list a").filter(has_text="Unicode example edited").wait_for()
             page.locator("#query").fill("Python")
             page.locator("#generate-answer").uncheck()
             page.locator("#search-form button").click()
@@ -76,6 +83,19 @@ def test_browser_document_search_and_worker(tmp_path):
             page.locator("#collection-list article").filter(has_text="Local collection").wait_for()
             groups = httpx.get(url + "/api/v1/collections").json()["items"]
             assert groups[0]["type"] == "local"
+            page.locator("#collection-list .collection-row").filter(
+                has_text="Local collection"
+            ).get_by_role("button", name="Edit collection", exact=True).click()
+            page.locator("#collection-editor-name").fill("Renamed collection")
+            page.locator("#collection-editor-type").select_option("mixed")
+            page.locator("dialog.editor-dialog").get_by_role(
+                "button", name="Save changes", exact=True
+            ).click()
+            page.locator("#collection-list .collection-row").filter(
+                has_text="Renamed collection"
+            ).wait_for()
+            renamed = httpx.get(url + "/api/v1/collections").json()["items"][0]
+            assert renamed["name"] == "Renamed collection" and renamed["type"] == "mixed"
             document_id = httpx.get(url + "/api/v1/documents").json()["items"][0]["id"]
             page.goto(url + f"/viewer/{document_id}?query=Python")
             expect(page.locator("#viewer-text mark")).to_have_text("Python")
