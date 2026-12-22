@@ -331,9 +331,7 @@ def main():
         capture_output=True,
         text=True,
     ).stdout.splitlines()
-    paths = [
-        ROOT / file for file in tracked if "__pycache__" not in file and not file.endswith(".pyc")
-    ]
+    paths = [Path(file) for file in tracked if "__pycache__" not in file and not file.endswith(".pyc")]
     lines = []
     seen = set()
     for path in paths:
