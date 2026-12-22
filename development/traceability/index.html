@@ -906,9 +906,9 @@
 <tr>
 <td>G12</td>
 <td>Git branch, meaningful commits, reviewed PR, tag and automated cross-platform checks</td>
-<td>Existing feature branch and <code>.github/workflows/checks.yml</code></td>
-<td>GitHub authenticated; public repository confirmed; local checks passed</td>
-<td>PR, hosted CI and final tag pending</td>
+<td>Feature branch, PR #1, <code>v1.0.0</code>, <code>.github/workflows/checks.yml</code></td>
+<td>PR merged with self-review; hosted Ubuntu/Windows/Chromium passed; local macOS passed</td>
+<td>Verified; hosted macOS queued at release</td>
 </tr>
 <tr>
 <td>G13</td>
@@ -921,8 +921,8 @@
 <td>G14</td>
 <td>README, secret-free example, demo, profiling, bug account and submission materials</td>
 <td><code>README.md</code>, <code>.env.example</code>, <code>demo/</code>, <code>benchmarks/</code>, development docs</td>
-<td>Documentation built with MkDocs strict mode; repository URL confirmed</td>
-<td>Release tag pending</td>
+<td>Strict MkDocs build; public repository, merged PR #1, <code>v1.0.0</code>, and GitHub Pages verified</td>
+<td>Verified</td>
 </tr>
 <tr>
 <td>E01</td>
@@ -975,7 +975,8 @@
 <li>Ruff lint and formatting: passed for <code>src</code>, <code>tests</code>, <code>scripts</code>, and <code>benchmarks</code>.</li>
 <li>mypy: passed for 27 source files.</li>
 <li>MkDocs strict build: passed; generated reference documentation comes from installed source.</li>
-<li>RouterAI <code>openai/gpt-6.1-terra</code> reviews: M1 0.7469 RUB and M2 0.9202 RUB; findings resolved with regression tests. Details are in <code>routerai.md</code>.</li>
+<li>RouterAI <code>openai/gpt-6.1-terra</code> reviews: M1 0.7469 RUB, M2 0.9202 RUB, and M3 0.8111 RUB; findings resolved with regression tests or clarified evidence. Details are in <code>routerai.md</code>.</li>
+<li>PR #1 merged with documented self-review; release <code>v1.0.0</code> and GitHub Pages are recorded in <code>status.md</code>. Hosted Ubuntu/Windows/Chromium passed; hosted macOS was queued at release, while local macOS verification passed.</li>
 </ul>
 
 

@@ -649,10 +649,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-steps-still-pending" class="md-nav__link">
+  <a href="#release-evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release steps still pending
+        Release evidence
       
     </span>
   </a>
@@ -759,10 +759,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-steps-still-pending" class="md-nav__link">
+  <a href="#release-evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release steps still pending
+        Release evidence
       
     </span>
   </a>
@@ -832,8 +832,14 @@
 </tbody>
 </table>
 <p>The detailed requirement mapping is in <code>traceability.md</code>; review limits and provider evidence are in <code>routerai.md</code>.</p>
-<h2 id="release-steps-still-pending">Release steps still pending</h2>
-<p>GitHub-hosted cross-platform/browser CI, the documented pull-request self-review, final tag, and static Pages publication have not yet been verified. No final release is declared by this status file.</p>
+<h2 id="release-evidence">Release evidence</h2>
+<ul>
+<li>Pull request <a href="https://github.com/TechnoDamo/mini-search-engine/pull/1">#1</a> was merged with a documented self-review.</li>
+<li>Hosted Ubuntu, Windows and Chromium checks passed. Hosted macOS remained queued; the maintainer directed release using the successful local macOS Python 3.14.7 checks above instead of waiting for that runner.</li>
+<li>Release tag: <a href="https://github.com/TechnoDamo/mini-search-engine/releases/tag/v1.0.0"><code>v1.0.0</code></a>.</li>
+<li>Static documentation is published from <code>gh-pages</code> at <a href="https://technodamo.github.io/mini-search-engine/">technodamo.github.io/mini-search-engine</a>.</li>
+</ul>
+<p>The only incomplete hosted check is the queued macOS job; its equivalent local macOS verification passed.</p>
 
 
 
