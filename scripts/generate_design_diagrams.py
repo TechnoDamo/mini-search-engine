@@ -5,6 +5,8 @@ import html
 import subprocess
 from pathlib import Path
 
+from html import escape
+
 from diagram_style import themed_svg
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -340,13 +342,29 @@ def main():
             if prefix not in seen:
                 seen.add(prefix)
                 lines.append((level - 1, prefix[-1] + ("/" if level < len(path.parts) else "")))
-    height = 70 + len(lines) * 18
+    height = 70 + len(lines) * 22
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="{height}" viewBox="0 0 1100 {height}"><title>Nested repository tree</title><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="monospace" font-size="12" fill="#172033"><text x="20" y="30" font-size="20">Repository: packages, subfolders and leaf filenames</text>'
     ]
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="{height}" viewBox="0 0 1100 {height}"><title>Nested repository tree</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="20" y="30" font-size="22" font-weight="600">Repository: packages, subfolders and leaf filenames</text>'
+    ]
+    colors = {
+        0: "#e1edff",
+        1: "#e0f3e9",
+        2: "#fff0d4",
+        3: "#eee5ff",
+        4: "#ffe4ea",
+        5: "#e6edf2",
+    }
     for index, (depth, name) in enumerate(lines):
+        color = colors.get(depth, "#f1f5f9")
+        indent = 20 + depth * 32
         parts.append(
-            f'<text x="{20 + depth * 28}" y="{65 + index * 18}">{html.escape(name)}</text>'
+            f'<rect x="{indent - 4}" y="{52 + index * 20}" width="{8 if name.endswith("/") else 18}" height="16" rx="4" fill="{color}"/>'
+        )
+        parts.append(
+            f'<text x="{indent + 18}" y="{65 + index * 20}" font-size="13" font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace">{escape(name)}</text>'
         )
     parts.append("</g></svg>")
     (OUT / "repository.svg").write_text(themed_svg("\n".join(parts)))
