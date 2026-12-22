@@ -7,7 +7,7 @@
 | `server` | localhost host, port, Uvicorn log level |
 | `storage` | SQLite busy timeout in milliseconds |
 | `documents` | maximum upload bytes |
-| `operations` | queue capacity enforced by OperationService; background worker integration pending |
+| `operations` | queue capacity and worker polling |
 | `cli` | HTTP API URL and request timeout |
 | `ranking` | BM25 k1/b, snippet target length |
 | `llm` | enabled flag, concurrency, provider/interface, model, base URL, timeout, prompt override, context selection and budget |
@@ -17,4 +17,4 @@
 
 The CLI's serve flags override configured host/port when supplied. To change server port, update the CLI API URL too. Explicit flags must specify a valid port.
 
-Crawler configuration (download concurrency, depth/page/response limits, redirects, robots and HTTP timeouts), worker polling and graceful-shutdown controls remain to be implemented with those subsystems. Their absence is unfinished work. They are not silently available through hidden settings.
+`crawler` configures concurrency, depth, page/response size, redirect count and request timeout. Robots checking, public-address restriction and redirect scope validation are mandatory invariants. Graceful shutdown cooperatively stops the worker and waits for bounded in-flight acquisition.

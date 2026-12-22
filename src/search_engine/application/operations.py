@@ -95,3 +95,13 @@ class OperationService:
                 (lookup(c, "history_operation_statuses", status), operation_id),
             )
             activity(c, "cancel", {"operation_id": operation_id}, operation_id)
+
+    def get(self, operation_id: int) -> dict:
+        with SQLiteUnitOfWork(self.database, False) as uow:
+            row = uow.connection.execute(
+                "SELECT o.*,s.name AS status,t.name AS type FROM history_operations o JOIN history_operation_statuses s ON s.id=o.status_id JOIN history_operation_types t ON t.id=o.type_id WHERE o.id=?",
+                (operation_id,),
+            ).fetchone()
+            if not row:
+                raise AppError("not_found", "Operation not found", 404)
+            return dict(row)

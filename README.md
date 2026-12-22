@@ -30,6 +30,6 @@ Both interfaces share the same SQLite database. `search-engine setup` initialize
 .venv/bin/mkdocs build --strict
 ```
 
-The core uses domain values and functions, application services, sqlite3 infrastructure and separate HTTP/CLI/browser interfaces. The custom positional index supports OR, AND and exact normalized phrase search. Documents retain extracted text, not the original files. OCR is unsupported. Network crawling, persistent background operations and AI answers are not implemented yet.
+The core uses domain values and functions, application services, sqlite3 infrastructure and separate HTTP/CLI/browser interfaces. The custom positional index supports OR, AND and exact normalized phrase search. Documents retain extracted text, not the original files. OCR is unsupported. Configured HTTPS crawling, queued refresh/rebuild, cancellation/recovery and optional RouterAI answers are implemented. The project remains under final specification audit; see development status for remaining gaps.
 
 `SEARCH_API_URL` can point the CLI at another localhost port, for example `http://127.0.0.1:8765`. The local Python 3.14 environment currently needs `uv sync --no-editable`; a fresh locked install includes the browser assets and migration SQL.

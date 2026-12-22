@@ -7,6 +7,11 @@ nav:
   - Home: index.md
   - Architecture: architecture/index.md
   - Algorithms: algorithms/index.md
+  - Web and worker: architecture/web-and-worker.md
+  - Configuration: development/configuration.md
+  - Database: database/index.md
+  - Demonstration: development/demo.md
+  - Source reference: reference/index.md
   - Development: development/status.md
 theme:
   name: material

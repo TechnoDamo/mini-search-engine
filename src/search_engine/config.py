@@ -28,6 +28,16 @@ class DocumentSettings(ConfigSection):
 
 class OperationSettings(ConfigSection):
     queue_capacity: int = Field(default=50, ge=1)
+    poll_seconds: float = Field(default=1, gt=0, le=60)
+
+
+class CrawlerSettings(ConfigSection):
+    timeout_seconds: float = Field(default=30, gt=0)
+    max_response_bytes: int = Field(default=2000000, ge=1)
+    max_redirects: int = Field(default=5, ge=0, le=20)
+    max_pages: int = Field(default=1000, ge=1)
+    max_depth: int = Field(default=8, ge=0)
+    concurrency: int = Field(default=5, ge=1, le=50)
 
 
 class CLISettings(ConfigSection):
@@ -67,6 +77,7 @@ class Settings(BaseSettings):
     storage: StorageSettings = Field(default_factory=StorageSettings)
     documents: DocumentSettings = Field(default_factory=DocumentSettings)
     operations: OperationSettings = Field(default_factory=OperationSettings)
+    crawler: CrawlerSettings = Field(default_factory=CrawlerSettings)
     cli: CLISettings = Field(default_factory=CLISettings)
     ranking: Ranking = Field(default_factory=Ranking)
     llm: LLMSettings = Field(default_factory=LLMSettings)

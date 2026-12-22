@@ -70,10 +70,15 @@ def serve(host: str | None = None, port: int | None = None):
 @app.command()
 def setup():
     """Initialize the database without adding demo content."""
+    from filelock import FileLock
+
     from search_engine.config import load_settings
     from search_engine.infrastructure.database import Database
 
-    Database(load_settings().database)
+    settings = load_settings()
+    settings.database.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(settings.database) + ".lock", timeout=0):
+        Database(settings.database, settings.storage.busy_timeout_ms)
     typer.echo("Database initialized")
 
 
@@ -205,3 +210,93 @@ def demo_seed():
         document = request("POST", "/documents", json={"title": title, "text": text})
         request("PUT", f"/collections/{collection_id}/documents/{document['id']}")
     display(result, True)
+
+
+web = typer.Typer(help="Manage configured web resources")
+operation = typer.Typer(help="Inspect and cancel background operations")
+app.add_typer(web, name="web")
+app.add_typer(operation, name="operation")
+
+
+@web.command("add")
+def web_add(url: str, type: str = "page"):
+    display(request("POST", "/web-resources", json={"url": url, "type": type}), True)
+
+
+@web.command("list")
+def web_list():
+    display(request("GET", "/web-resources"), True)
+
+
+@web.command("refresh")
+def web_refresh(resource_id: int):
+    display(request("POST", f"/web-resources/{resource_id}/refresh"), True)
+
+
+@web.command("delete")
+def web_delete(resource_id: int):
+    request("DELETE", f"/web-resources/{resource_id}")
+
+
+@operation.command("list")
+def operation_list():
+    display(request("GET", "/operations"), True)
+
+
+@operation.command("cancel")
+def operation_cancel(operation_id: int):
+    request("POST", f"/operations/{operation_id}/cancel")
+
+
+@collection.command("delete")
+def collection_delete(
+    collection_id: int, exclusive: bool = False, shared: bool = False, confirm: bool = False
+):
+    """Delete collection; optional global document deletion requires explicit flags."""
+    request(
+        "DELETE",
+        f"/collections/{collection_id}",
+        params={"exclusive": exclusive, "shared": shared, "confirm": confirm},
+    )
+
+
+@collection.command("impact")
+def collection_impact(collection_id: int):
+    display(request("GET", f"/collections/{collection_id}/impact"), True)
+
+
+@collection.command("web-add")
+def collection_web_add(collection_id: int, resource_id: int):
+    request("PUT", f"/collections/{collection_id}/web-resources/{resource_id}")
+
+
+@collection.command("web-remove")
+def collection_web_remove(collection_id: int, resource_id: int):
+    request("DELETE", f"/collections/{collection_id}/web-resources/{resource_id}")
+
+
+@operation.command("show")
+def operation_show(operation_id: int):
+    display(request("GET", f"/operations/{operation_id}"), True)
+
+
+@activity.command("clear")
+def activity_clear():
+    request("DELETE", "/activities")
+
+
+@web.command("refresh-all")
+def web_refresh_all():
+    display(request("POST", "/web-resources/refresh", json={}), True)
+
+
+@app.command("live-search")
+def live_search(query: str, source: str = "all", mode: str = "or"):
+    display(
+        request(
+            "POST",
+            "/search/live",
+            json={"query": query, "source": source, "mode": mode, "generate_answer": False},
+        ),
+        True,
+    )

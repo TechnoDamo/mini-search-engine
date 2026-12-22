@@ -67,6 +67,13 @@ class DocumentService:
     def get(self, document_id: int, query: str = "") -> dict:
         with SQLiteUnitOfWork(self.database, False) as uow:
             result = asdict(SQLiteDocumentRepository(uow.connection).get(document_id))
+            result["original_url"] = None
+            if result["web_resource_id"] is not None:
+                row = uow.connection.execute(
+                    "SELECT canonical_url FROM web_resources WHERE id=?",
+                    (result["web_resource_id"],),
+                ).fetchone()
+                result["original_url"] = row[0] if row else None
             wanted = {t.term for t in tokenize(query)}
             result["highlights"] = [
                 asdict(t.span) for t in tokenize(result["text"]) if t.term in wanted
@@ -243,7 +250,7 @@ class SearchService:
                         self.settings.ranking.k1,
                         self.settings.ranking.b,
                     )
-                    for t in set(tokens)
+                    for t in sorted(set(tokens))
                 )
                 for doc_id in candidates
             }
