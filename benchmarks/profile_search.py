@@ -7,10 +7,11 @@ import tempfile
 import time
 from pathlib import Path
 from threading import Lock
-from search_engine.config import Settings
-from search_engine.infrastructure.database import Database
+
 from search_engine.application.services import DocumentService, SearchService
+from search_engine.config import Settings
 from search_engine.domain.models import SearchQuery
+from search_engine.infrastructure.database import Database
 
 
 def measure(size: int) -> tuple[float, str]:

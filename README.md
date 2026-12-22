@@ -7,8 +7,7 @@ MIPT MSAI Python & Software Development final project, Topic 3. This is an imple
 Requires Python 3.11 or newer and uv. From this folder:
 
 ```sh
-uv sync
-uv pip install --python .venv/bin/python -e .
+uv sync --no-editable
 .venv/bin/search-engine serve
 ```
 
