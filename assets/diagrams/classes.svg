@@ -1,46 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1050" viewBox="0 0 1400 1050"><style>svg{max-width:100%;height:auto}@media(prefers-color-scheme:dark){text{fill:#e5eaf2}rect[fill="#f8fafc"]{fill:#111820}rect[fill="#e1edff"]{fill:#1b3557}rect[fill="#e0f3e9"]{fill:#173c32}rect[fill="#fff0d4"]{fill:#44361d}rect[fill="#eee5ff"]{fill:#34264e}rect[fill="#ffe4ea"]{fill:#452736}rect[fill="#e6edf2"]{fill:#253440}}</style><title>Domain classes: actual declarations and inheritance</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">Domain classes: actual declarations and inheritance</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1770" viewBox="0 0 1400 1770"><style>svg{max-width:100%;height:auto}rect[rx]{filter:drop-shadow(0 3px 5px rgba(23,32,51,.10))}text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style><title>Domain classes: actual declarations and inheritance</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="25" y="35" font-size="22">Domain classes: actual declarations and inheritance</text>
 <rect x="25" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="97" font-size="16" font-weight="600">SearchMode : StrEnum</text><line x1="25" y1="110" x2="445" y2="110" stroke="#8ca1b9"/>
-<rect x="485" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="97" font-size="16" font-weight="600">Entity</text><line x1="485" y1="110" x2="905" y2="110" stroke="#8ca1b9"/>
-<text x="499" y="133" font-size="12">+ id: int</text>
-<text x="499" y="150" font-size="12">+ __eq__()</text>
-<text x="499" y="167" font-size="12">+ __hash__()</text>
-<rect x="945" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="97" font-size="16" font-weight="600">Document : Entity</text><line x1="945" y1="110" x2="1365" y2="110" stroke="#8ca1b9"/>
-<text x="959" y="133" font-size="12">+ title: str</text>
-<text x="959" y="150" font-size="12">+ text: str</text>
-<text x="959" y="167" font-size="12">+ token_count: int</text>
-<text x="959" y="184" font-size="12">+ format: str</text>
-<text x="959" y="201" font-size="12">+ web_resource_id: int | None</text>
-<rect x="25" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="337" font-size="16" font-weight="600">Collection : Entity</text><line x1="25" y1="350" x2="445" y2="350" stroke="#8ca1b9"/>
-<text x="39" y="373" font-size="12">+ name: str</text>
-<text x="39" y="390" font-size="12">+ type: str</text>
-<rect x="485" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="337" font-size="16" font-weight="600">WebResource : Entity</text><line x1="485" y1="350" x2="905" y2="350" stroke="#8ca1b9"/>
-<text x="499" y="373" font-size="12">+ canonical_url: str</text>
-<text x="499" y="390" font-size="12">+ type: str</text>
-<text x="499" y="407" font-size="12">+ parent_id: int | None</text>
-<rect x="945" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="337" font-size="16" font-weight="600">Operation : Entity</text><line x1="945" y1="350" x2="1365" y2="350" stroke="#8ca1b9"/>
-<text x="959" y="373" font-size="12">+ type: str</text>
-<text x="959" y="390" font-size="12">+ status: str</text>
-<rect x="25" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="577" font-size="16" font-weight="600">ActivityEvent : Entity</text><line x1="25" y1="590" x2="445" y2="590" stroke="#8ca1b9"/>
-<text x="39" y="613" font-size="12">+ type: str</text>
-<text x="39" y="630" font-size="12">+ details: str</text>
-<rect x="485" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="577" font-size="16" font-weight="600">TextSpan</text><line x1="485" y1="590" x2="905" y2="590" stroke="#8ca1b9"/>
-<text x="499" y="613" font-size="12">+ start: int</text>
-<text x="499" y="630" font-size="12">+ end: int</text>
-<rect x="945" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="577" font-size="16" font-weight="600">TokenOccurrence</text><line x1="945" y1="590" x2="1365" y2="590" stroke="#8ca1b9"/>
-<text x="959" y="613" font-size="12">+ term: str</text>
-<text x="959" y="630" font-size="12">+ position: int</text>
-<text x="959" y="647" font-size="12">+ span: TextSpan</text>
-<rect x="25" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="817" font-size="16" font-weight="600">SearchQuery</text><line x1="25" y1="830" x2="445" y2="830" stroke="#8ca1b9"/>
-<text x="39" y="853" font-size="12">+ text: str</text>
-<text x="39" y="870" font-size="12">+ mode: SearchMode</text>
-<text x="39" y="887" font-size="12">+ source: str</text>
-<text x="39" y="904" font-size="12">+ collections: tuple[int, ...]</text>
-<rect x="485" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="817" font-size="16" font-weight="600">SearchResult</text><line x1="485" y1="830" x2="905" y2="830" stroke="#8ca1b9"/>
-<text x="499" y="853" font-size="12">+ document_id: int</text>
-<text x="499" y="870" font-size="12">+ title: str</text>
-<text x="499" y="887" font-size="12">+ score: float</text>
-<text x="499" y="904" font-size="12">+ snippet: str</text>
-<text x="499" y="921" font-size="12">+ highlights: tuple[TextSpan, ...]</text>
-<rect x="945" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="817" font-size="16" font-weight="600">AppError : Exception</text><line x1="945" y1="830" x2="1365" y2="830" stroke="#8ca1b9"/>
-<text x="959" y="853" font-size="12">+ __init__()</text>
+<rect x="485" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="97" font-size="16" font-weight="600">CollectionType : StrEnum</text><line x1="485" y1="110" x2="905" y2="110" stroke="#8ca1b9"/>
+<rect x="945" y="70" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="97" font-size="16" font-weight="600">DocumentFormat : StrEnum</text><line x1="945" y1="110" x2="1365" y2="110" stroke="#8ca1b9"/>
+<rect x="25" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="337" font-size="16" font-weight="600">WebResourceType : StrEnum</text><line x1="25" y1="350" x2="445" y2="350" stroke="#8ca1b9"/>
+<rect x="485" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="337" font-size="16" font-weight="600">OperationType : StrEnum</text><line x1="485" y1="350" x2="905" y2="350" stroke="#8ca1b9"/>
+<rect x="945" y="310" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="337" font-size="16" font-weight="600">OperationStatus : StrEnum</text><line x1="945" y1="350" x2="1365" y2="350" stroke="#8ca1b9"/>
+<rect x="25" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="577" font-size="16" font-weight="600">ActivityType : StrEnum</text><line x1="25" y1="590" x2="445" y2="590" stroke="#8ca1b9"/>
+<rect x="485" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="577" font-size="16" font-weight="600">IndexingStatus : StrEnum</text><line x1="485" y1="590" x2="905" y2="590" stroke="#8ca1b9"/>
+<rect x="945" y="550" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="577" font-size="16" font-weight="600">CoverageType : StrEnum</text><line x1="945" y1="590" x2="1365" y2="590" stroke="#8ca1b9"/>
+<rect x="25" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="817" font-size="16" font-weight="600">SourceScope : StrEnum</text><line x1="25" y1="830" x2="445" y2="830" stroke="#8ca1b9"/>
+<rect x="485" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="817" font-size="16" font-weight="600">Entity</text><line x1="485" y1="830" x2="905" y2="830" stroke="#8ca1b9"/>
+<text x="499" y="853" font-size="12">+ id: int</text>
+<text x="499" y="870" font-size="12">+ __setattr__()</text>
+<text x="499" y="887" font-size="12">+ __delattr__()</text>
+<text x="499" y="904" font-size="12">+ __eq__()</text>
+<text x="499" y="921" font-size="12">+ __hash__()</text>
+<rect x="945" y="790" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="817" font-size="16" font-weight="600">Document : Entity</text><line x1="945" y1="830" x2="1365" y2="830" stroke="#8ca1b9"/>
+<text x="959" y="853" font-size="12">+ title: str</text>
+<text x="959" y="870" font-size="12">+ text: str</text>
+<text x="959" y="887" font-size="12">+ token_count: int</text>
+<text x="959" y="904" font-size="12">+ format: DocumentFormat</text>
+<text x="959" y="921" font-size="12">+ web_resource_id: int | None</text>
+<rect x="25" y="1030" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="1057" font-size="16" font-weight="600">Collection : Entity</text><line x1="25" y1="1070" x2="445" y2="1070" stroke="#8ca1b9"/>
+<text x="39" y="1093" font-size="12">+ name: str</text>
+<text x="39" y="1110" font-size="12">+ type: CollectionType</text>
+<rect x="485" y="1030" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="1057" font-size="16" font-weight="600">WebResource : Entity</text><line x1="485" y1="1070" x2="905" y2="1070" stroke="#8ca1b9"/>
+<text x="499" y="1093" font-size="12">+ canonical_url: str</text>
+<text x="499" y="1110" font-size="12">+ type: WebResourceType</text>
+<text x="499" y="1127" font-size="12">+ parent_id: int | None</text>
+<rect x="945" y="1030" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="1057" font-size="16" font-weight="600">Operation : Entity</text><line x1="945" y1="1070" x2="1365" y2="1070" stroke="#8ca1b9"/>
+<text x="959" y="1093" font-size="12">+ type: OperationType</text>
+<text x="959" y="1110" font-size="12">+ status: OperationStatus</text>
+<rect x="25" y="1270" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="1297" font-size="16" font-weight="600">ActivityEvent : Entity</text><line x1="25" y1="1310" x2="445" y2="1310" stroke="#8ca1b9"/>
+<text x="39" y="1333" font-size="12">+ type: ActivityType</text>
+<text x="39" y="1350" font-size="12">+ details: str</text>
+<rect x="485" y="1270" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="1297" font-size="16" font-weight="600">TextSpan</text><line x1="485" y1="1310" x2="905" y2="1310" stroke="#8ca1b9"/>
+<text x="499" y="1333" font-size="12">+ start: int</text>
+<text x="499" y="1350" font-size="12">+ end: int</text>
+<rect x="945" y="1270" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="1297" font-size="16" font-weight="600">TokenOccurrence</text><line x1="945" y1="1310" x2="1365" y2="1310" stroke="#8ca1b9"/>
+<text x="959" y="1333" font-size="12">+ term: str</text>
+<text x="959" y="1350" font-size="12">+ position: int</text>
+<text x="959" y="1367" font-size="12">+ span: TextSpan</text>
+<rect x="25" y="1510" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="39" y="1537" font-size="16" font-weight="600">SearchQuery</text><line x1="25" y1="1550" x2="445" y2="1550" stroke="#8ca1b9"/>
+<text x="39" y="1573" font-size="12">+ text: str</text>
+<text x="39" y="1590" font-size="12">+ mode: SearchMode</text>
+<text x="39" y="1607" font-size="12">+ source: SourceScope</text>
+<text x="39" y="1624" font-size="12">+ collections: tuple[int, ...]</text>
+<rect x="485" y="1510" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="499" y="1537" font-size="16" font-weight="600">SearchResult</text><line x1="485" y1="1550" x2="905" y2="1550" stroke="#8ca1b9"/>
+<text x="499" y="1573" font-size="12">+ document_id: int</text>
+<text x="499" y="1590" font-size="12">+ title: str</text>
+<text x="499" y="1607" font-size="12">+ score: float</text>
+<text x="499" y="1624" font-size="12">+ snippet: str</text>
+<text x="499" y="1641" font-size="12">+ highlights: tuple[TextSpan, ...]</text>
+<rect x="945" y="1510" width="420" height="195" rx="8" fill="#e1edff" stroke="#8ca1b9"/><text x="959" y="1537" font-size="16" font-weight="600">AppError : Exception</text><line x1="945" y1="1550" x2="1365" y2="1550" stroke="#8ca1b9"/>
+<text x="959" y="1573" font-size="12">+ __init__()</text>
 </g></svg>

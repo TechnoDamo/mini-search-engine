@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="810" viewBox="0 0 1400 810"><style>svg{max-width:100%;height:auto}rect[rx]{filter:drop-shadow(0 3px 5px rgba(23,32,51,.10))}text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style><title>Layered application architecture</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#315b9e"/></marker></defs><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="system-ui" fill="#172033"><text x="40" y="45" font-size="26" font-weight="600">Modular monolith and dependency direction</text>
+<rect x="100" y="90" width="270" height="100" rx="16" fill="#eee5ff" stroke="#8ca1b9"/><text x="120" y="122" font-size="20" font-weight="600">Browser</text>
+<text x="120" y="150" font-size="14">Vanilla HTML / CSS / JavaScript</text>
+<text x="120" y="172" font-size="14">Shared document viewer</text>
+<rect x="1030" y="90" width="270" height="100" rx="16" fill="#eee5ff" stroke="#8ca1b9"/><text x="1050" y="122" font-size="20" font-weight="600">Typer CLI</text>
+<text x="1050" y="150" font-size="14">HTTP client</text>
+<text x="1050" y="172" font-size="14">Same public REST API</text>
+<rect x="565" y="230" width="270" height="100" rx="16" fill="#e1edff" stroke="#8ca1b9"/><text x="585" y="262" font-size="20" font-weight="600">FastAPI</text>
+<text x="585" y="290" font-size="14">Pydantic contracts</text>
+<text x="585" y="312" font-size="14">Composition root</text>
+<rect x="565" y="370" width="270" height="100" rx="16" fill="#e0f3e9" stroke="#8ca1b9"/><text x="585" y="402" font-size="20" font-weight="600">Application services</text>
+<text x="585" y="430" font-size="14">Search / documents / collections</text>
+<text x="585" y="452" font-size="14">Operations / answers</text>
+<rect x="70" y="540" width="320" height="130" rx="16" fill="#fff0d4" stroke="#8ca1b9"/><text x="90" y="572" font-size="20" font-weight="600">Domain algorithms</text>
+<text x="90" y="600" font-size="14">Unicode positional tokens</text>
+<text x="90" y="622" font-size="14">Boolean and phrase retrieval</text>
+<text x="90" y="644" font-size="14">BM25 and original-text spans</text>
+<rect x="540" y="540" width="320" height="130" rx="16" fill="#eee5ff" stroke="#8ca1b9"/><text x="560" y="572" font-size="20" font-weight="600">Core-owned Protocols</text>
+<text x="560" y="600" font-size="14">Stores and Unit of Work</text>
+<text x="560" y="622" font-size="14">Fetcher and LLMProvider</text>
+<text x="560" y="644" font-size="14">No infrastructure imports</text>
+<rect x="1010" y="540" width="320" height="130" rx="16" fill="#ffe4ea" stroke="#8ca1b9"/><text x="1030" y="572" font-size="20" font-weight="600">Infrastructure adapters</text>
+<text x="1030" y="600" font-size="14">SQLite repositories / crawler</text>
+<text x="1030" y="622" font-size="14">HTTPX / RouterAI</text>
+<text x="1030" y="644" font-size="14">Persistent FIFO worker</text>
+<path d="M235,190 L610,230" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M1165,190 L790,230" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M700,330 L700,365" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M630,470 L290,535" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M700,470 L700,535" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M1080,670 L900,670" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="420" y="515" font-size="14">uses</text><text x="715" y="510" font-size="14">depends on contracts</text><text x="930" y="650" font-size="14">implements</text>
+<path d="M1170,670 L1170,705" fill="none" stroke="#315b9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="950" y="710" width="440" height="42" rx="8" fill="#e0f3e9" stroke="#8ca1b9"/><text x="970" y="737" font-size="15">SQLite WAL: text, postings, membership and activity</text>
+<text x="40" y="790" font-size="12">Interfaces → application → domain; adapters implement application-owned contracts.</text>
+</g></svg>
